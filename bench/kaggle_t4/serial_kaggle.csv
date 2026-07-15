@@ -1,0 +1,10 @@
+variant,kernel,n,threads,trial,time_s,gflops,checksum_ok,notes
+serial_kaggle,blocked,5000,1,0,21.583995,11.583,1,"bs=64"
+serial_kaggle,blocked,5000,1,1,21.503431,11.626,1,"bs=64"
+serial_kaggle,blocked,5000,1,2,21.319613,11.726,1,"bs=64"
+serial_kaggle,blocked,10000,1,0,193.206575,10.352,1,"bs=64"
+serial_kaggle,blocked,10000,1,1,193.352893,10.344,1,"bs=64"
+serial_kaggle,blocked,10000,1,2,193.197730,10.352,1,"bs=64"
+serial_kaggle,blocked,15000,1,0,601.276549,11.226,1,"bs=64"
+serial_kaggle,blocked,15000,1,1,595.555315,11.334,1,"bs=64"
+serial_kaggle,blocked,15000,1,2,587.688344,11.486,1,"bs=64"

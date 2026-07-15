@@ -1,0 +1,518 @@
+<?xml version="1.0" encoding="utf-8"?>
+<log version="1.0" tool="runtool">
+
+<msg id="1" tool="runtool">
+  <type>log-start</type>
+  <arg>2026/07/14 17:51:06</arg>
+</msg>
+<msg id="2" tool="runtool">
+  <type>collector-starts</type>
+</msg>
+<msg id="3" tool="runtool">
+  <type>marker-file</type>
+  <arg>/home/stud/S5965588/Desktop/MojiHPC/bench/wk000/advisor/mpi/rank.2/trc000/trc000.advixe</arg>
+</msg>
+<msg id="4" tool="trc">
+  <type>PROCESS_START</type>
+  <arg>/tmp/adv_mpi</arg>
+  <arg>39857</arg>
+  <severity>INFO</severity>
+  <timestamp>Tue Jul 14 17:51:17 2026</timestamp>
+</msg>
+<msg id="5" tool="trc">
+  <type>PROCESS_ANALYSIS_MODE</type>
+  <arg>full</arg>
+  <severity>INFO</severity>
+  <timestamp>Tue Jul 14 17:51:17 2026</timestamp>
+</msg>
+<msg id="6" tool="trc">
+  <type>LOAD_MODULE</type>
+  <arg>/tmp/adv_mpi</arg>
+  <arg>0x400000</arg>
+  <arg>0x40e0df</arg>
+  <arg>yes</arg>
+  <severity>INFO</severity>
+  <timestamp>Tue Jul 14 17:51:17 2026</timestamp>
+</msg>
+<msg id="7" tool="trc">
+  <type>LOAD_MODULE</type>
+  <arg>/lib64/ld-linux-x86-64.so.2</arg>
+  <arg>0x7fe995d0b000</arg>
+  <arg>0x7fe995d3f2d7</arg>
+  <arg>no</arg>
+  <severity>INFO</severity>
+  <timestamp>Tue Jul 14 17:51:17 2026</timestamp>
+</msg>
+<msg id="8" tool="trc">
+  <type>LOAD_MODULE</type>
+  <arg>[vdso]</arg>
+  <arg>0x7fff45b05000</arg>
+  <arg>0x7fff45b05d7b</arg>
+  <arg>no</arg>
+  <severity>INFO</severity>
+  <timestamp>Tue Jul 14 17:51:17 2026</timestamp>
+</msg>
+<msg id="9" tool="trc">
+  <type>LOAD_MODULE</type>
+  <arg>/opt/intel/oneapi/mpi/2021.10.0//lib/libmpifort.so.12</arg>
+  <arg>0x7fe980600000</arg>
+  <arg>0x7fe9809b1257</arg>
+  <arg>yes</arg>
+  <severity>INFO</severity>
+  <timestamp>Tue Jul 14 17:51:17 2026</timestamp>
+</msg>
+<msg id="10" tool="trc">
+  <type>LOAD_MODULE</type>
+  <arg>/opt/intel/oneapi/mpi/2021.10.0//lib/release/libmpi.so.12</arg>
+  <arg>0x7fe97ea00000</arg>
+  <arg>0x7fe9804d0957</arg>
+  <arg>yes</arg>
+  <severity>INFO</severity>
+  <timestamp>Tue Jul 14 17:51:17 2026</timestamp>
+</msg>
+<msg id="11" tool="trc">
+  <type>LOAD_MODULE</type>
+  <arg>/lib/x86_64-linux-gnu/libm.so.6</arg>
+  <arg>0x7fe97e920000</arg>
+  <arg>0x7fe97e9ff10f</arg>
+  <arg>no</arg>
+  <severity>INFO</severity>
+  <timestamp>Tue Jul 14 17:51:17 2026</timestamp>
+</msg>
+<msg id="12" tool="trc">
+  <type>LOAD_MODULE</type>
+  <arg>/lib/x86_64-linux-gnu/libc.so.6</arg>
+  <arg>0x7fe97e73f000</arg>
+  <arg>0x7fe97e91ff4f</arg>
+  <arg>no</arg>
+  <severity>INFO</severity>
+  <timestamp>Tue Jul 14 17:51:17 2026</timestamp>
+</msg>
+<msg id="13" tool="trc">
+  <type>LOAD_MODULE</type>
+  <arg>/lib/x86_64-linux-gnu/librt.so.1</arg>
+  <arg>0x7fe9804d5000</arg>
+  <arg>0x7fe9804d901f</arg>
+  <arg>no</arg>
+  <severity>INFO</severity>
+  <timestamp>Tue Jul 14 17:51:17 2026</timestamp>
+</msg>
+<msg id="14" tool="trc">
+  <type>LOAD_MODULE</type>
+  <arg>/lib/x86_64-linux-gnu/libdl.so.2</arg>
+  <arg>0x7fe97e718000</arg>
+  <arg>0x7fe97e71c00f</arg>
+  <arg>no</arg>
+  <severity>INFO</severity>
+  <timestamp>Tue Jul 14 17:51:17 2026</timestamp>
+</msg>
+<msg id="15" tool="trc">
+  <type>LOAD_MODULE</type>
+  <arg>/lib/x86_64-linux-gnu/libnuma.so</arg>
+  <arg>0x7fe97cda0000</arg>
+  <arg>0x7fe97cdac897</arg>
+  <arg>no</arg>
+  <severity>INFO</severity>
+  <timestamp>Tue Jul 14 17:51:18 2026</timestamp>
+</msg>
+<msg id="16" tool="trc">
+  <type>LOAD_MODULE</type>
+  <arg>/opt/intel/oneapi/mpi/2021.10.0//libfabric/lib/libfabric.so.1</arg>
+  <arg>0x7fe8eee00000</arg>
+  <arg>0x7fe8ef055c6f</arg>
+  <arg>yes</arg>
+  <severity>INFO</severity>
+  <timestamp>Tue Jul 14 17:51:18 2026</timestamp>
+</msg>
+<msg id="17" tool="trc">
+  <type>LOAD_MODULE</type>
+  <arg>/lib/x86_64-linux-gnu/libpthread.so.0</arg>
+  <arg>0x7fe8ef13c000</arg>
+  <arg>0x7fe8ef14000f</arg>
+  <arg>no</arg>
+  <severity>INFO</severity>
+  <timestamp>Tue Jul 14 17:51:18 2026</timestamp>
+</msg>
+<msg id="18" tool="trc">
+  <type>LOAD_MODULE</type>
+  <arg>/opt/intel/oneapi/mpi/2021.10.0//libfabric/lib/prov/libverbs-1.12-fi.so</arg>
+  <arg>0x7fe8ede00000</arg>
+  <arg>0x7fe8ee06619f</arg>
+  <arg>yes</arg>
+  <severity>INFO</severity>
+  <timestamp>Tue Jul 14 17:51:18 2026</timestamp>
+</msg>
+<msg id="19" tool="trc">
+  <type>LOAD_MODULE</type>
+  <arg>/lib/x86_64-linux-gnu/librdmacm.so.1</arg>
+  <arg>0x7fe8ee14a000</arg>
+  <arg>0x7fe8ee168227</arg>
+  <arg>no</arg>
+  <severity>INFO</severity>
+  <timestamp>Tue Jul 14 17:51:18 2026</timestamp>
+</msg>
+<msg id="20" tool="trc">
+  <type>LOAD_MODULE</type>
+  <arg>/lib/x86_64-linux-gnu/libibverbs.so.1</arg>
+  <arg>0x7fe8ee108000</arg>
+  <arg>0x7fe8ee12835f</arg>
+  <arg>no</arg>
+  <severity>INFO</severity>
+  <timestamp>Tue Jul 14 17:51:18 2026</timestamp>
+</msg>
+<msg id="21" tool="trc">
+  <type>LOAD_MODULE</type>
+  <arg>/lib/x86_64-linux-gnu/libnl-3.so.200</arg>
+  <arg>0x7fe8ee0e5000</arg>
+  <arg>0x7fe8ee10790f</arg>
+  <arg>no</arg>
+  <severity>INFO</severity>
+  <timestamp>Tue Jul 14 17:51:18 2026</timestamp>
+</msg>
+<msg id="22" tool="trc">
+  <type>LOAD_MODULE</type>
+  <arg>/lib/x86_64-linux-gnu/libnl-route-3.so.200</arg>
+  <arg>0x7fe8edd6f000</arg>
+  <arg>0x7fe8eddffb5f</arg>
+  <arg>no</arg>
+  <severity>INFO</severity>
+  <timestamp>Tue Jul 14 17:51:18 2026</timestamp>
+</msg>
+<msg id="23" tool="trc">
+  <type>LOAD_MODULE</type>
+  <arg>/opt/intel/oneapi/mpi/2021.10.0//libfabric/lib/prov/libverbs-1.1-fi.so</arg>
+  <arg>0x7fe8ed200000</arg>
+  <arg>0x7fe8ed462e3f</arg>
+  <arg>yes</arg>
+  <severity>INFO</severity>
+  <timestamp>Tue Jul 14 17:51:18 2026</timestamp>
+</msg>
+<msg id="24" tool="trc">
+  <type>LOAD_MODULE</type>
+  <arg>/opt/intel/oneapi/mpi/2021.10.0//libfabric/lib/prov/libtcp-fi.so</arg>
+  <arg>0x7fe8ece00000</arg>
+  <arg>0x7fe8ed05804f</arg>
+  <arg>yes</arg>
+  <severity>INFO</severity>
+  <timestamp>Tue Jul 14 17:51:18 2026</timestamp>
+</msg>
+<msg id="25" tool="trc">
+  <type>LOAD_MODULE</type>
+  <arg>/opt/intel/oneapi/mpi/2021.10.0//libfabric/lib/prov/libshm-fi.so</arg>
+  <arg>0x7fe8ec800000</arg>
+  <arg>0x7fe8eca5f387</arg>
+  <arg>yes</arg>
+  <severity>INFO</severity>
+  <timestamp>Tue Jul 14 17:51:18 2026</timestamp>
+</msg>
+<msg id="26" tool="trc">
+  <type>LOAD_MODULE</type>
+  <arg>/opt/intel/oneapi/mpi/2021.10.0//libfabric/lib/prov/librxm-fi.so</arg>
+  <arg>0x7fe8ec000000</arg>
+  <arg>0x7fe8ec262497</arg>
+  <arg>yes</arg>
+  <severity>INFO</severity>
+  <timestamp>Tue Jul 14 17:51:18 2026</timestamp>
+</msg>
+<msg id="27" tool="trc">
+  <type>LOAD_MODULE</type>
+  <arg>/opt/intel/oneapi/mpi/2021.10.0//libfabric/lib/prov/libpsm3-fi.so</arg>
+  <arg>0x7fe8ebc00000</arg>
+  <arg>0x7fe8ebfabdc7</arg>
+  <arg>no</arg>
+  <severity>INFO</severity>
+  <timestamp>Tue Jul 14 17:51:18 2026</timestamp>
+</msg>
+<msg id="28" tool="trc">
+  <type>LOAD_MODULE</type>
+  <arg>/lib/x86_64-linux-gnu/libuuid.so.1</arg>
+  <arg>0x7fe8ebfd5000</arg>
+  <arg>0x7fe8ebfde027</arg>
+  <arg>no</arg>
+  <severity>INFO</severity>
+  <timestamp>Tue Jul 14 17:51:18 2026</timestamp>
+</msg>
+<msg id="29" tool="trc">
+  <type>LOAD_MODULE</type>
+  <arg>/lib/x86_64-linux-gnu/libgcc_s.so.1</arg>
+  <arg>0x7fe8ebbc5000</arg>
+  <arg>0x7fe8ebbe42c7</arg>
+  <arg>no</arg>
+  <severity>INFO</severity>
+  <timestamp>Tue Jul 14 17:51:18 2026</timestamp>
+</msg>
+<msg id="30" tool="trc">
+  <type>LOAD_MODULE</type>
+  <arg>/opt/intel/oneapi/mpi/2021.10.0//libfabric/lib/prov/libmlx-fi.so</arg>
+  <arg>0x7fe8eb400000</arg>
+  <arg>0x7fe8eb644c7f</arg>
+  <arg>yes</arg>
+  <severity>INFO</severity>
+  <timestamp>Tue Jul 14 17:51:18 2026</timestamp>
+</msg>
+<msg id="31" tool="trc">
+  <type>LOAD_MODULE</type>
+  <arg>/lib/x86_64-linux-gnu/libucp.so.0</arg>
+  <arg>0x7fe8eb2f3000</arg>
+  <arg>0x7fe8eb3ffbbf</arg>
+  <arg>no</arg>
+  <severity>INFO</severity>
+  <timestamp>Tue Jul 14 17:51:18 2026</timestamp>
+</msg>
+<msg id="32" tool="trc">
+  <type>LOAD_MODULE</type>
+  <arg>/lib/x86_64-linux-gnu/libucs.so.0</arg>
+  <arg>0x7fe8eb671000</arg>
+  <arg>0x7fe8eb6ccaef</arg>
+  <arg>no</arg>
+  <severity>INFO</severity>
+  <timestamp>Tue Jul 14 17:51:18 2026</timestamp>
+</msg>
+<msg id="33" tool="trc">
+  <type>LOAD_MODULE</type>
+  <arg>/lib/x86_64-linux-gnu/libuct.so.0</arg>
+  <arg>0x7fe8eb2b1000</arg>
+  <arg>0x7fe8eb2f2c57</arg>
+  <arg>no</arg>
+  <severity>INFO</severity>
+  <timestamp>Tue Jul 14 17:51:18 2026</timestamp>
+</msg>
+<msg id="34" tool="trc">
+  <type>LOAD_MODULE</type>
+  <arg>/lib/x86_64-linux-gnu/libucm.so.0</arg>
+  <arg>0x7fe8eb657000</arg>
+  <arg>0x7fe8eb670597</arg>
+  <arg>no</arg>
+  <severity>INFO</severity>
+  <timestamp>Tue Jul 14 17:51:18 2026</timestamp>
+</msg>
+<msg id="35" tool="trc">
+  <type>LOAD_MODULE</type>
+  <arg>/opt/intel/oneapi/mpi/2021.10.0//libfabric/lib/prov/libefa-fi.so</arg>
+  <arg>0x7fe8e9e00000</arg>
+  <arg>0x7fe8ea08ba37</arg>
+  <arg>yes</arg>
+  <severity>INFO</severity>
+  <timestamp>Tue Jul 14 17:51:19 2026</timestamp>
+</msg>
+<msg id="36" tool="trc">
+  <type>LOAD_MODULE</type>
+  <arg>/lib/x86_64-linux-gnu/libefa.so.1</arg>
+  <arg>0x7fe8ea17f000</arg>
+  <arg>0x7fe8ea18c00f</arg>
+  <arg>no</arg>
+  <severity>INFO</severity>
+  <timestamp>Tue Jul 14 17:51:19 2026</timestamp>
+</msg>
+<msg id="37" tool="trc">
+  <type>UNLOAD_MODULE</type>
+  <arg>/opt/intel/oneapi/mpi/2021.10.0//libfabric/lib/prov/libefa-fi.so</arg>
+  <severity>INFO</severity>
+  <timestamp>Tue Jul 14 17:51:19 2026</timestamp>
+</msg>
+<msg id="38" tool="trc">
+  <type>UNLOAD_MODULE</type>
+  <arg>/lib/x86_64-linux-gnu/libefa.so.1</arg>
+  <severity>INFO</severity>
+  <timestamp>Tue Jul 14 17:51:19 2026</timestamp>
+</msg>
+<msg id="39" tool="trc">
+  <type>UNLOAD_MODULE</type>
+  <arg>/opt/intel/oneapi/mpi/2021.10.0//libfabric/lib/prov/libmlx-fi.so</arg>
+  <severity>INFO</severity>
+  <timestamp>Tue Jul 14 17:51:24 2026</timestamp>
+</msg>
+<msg id="40" tool="trc">
+  <type>UNLOAD_MODULE</type>
+  <arg>/opt/intel/oneapi/mpi/2021.10.0//libfabric/lib/prov/libpsm3-fi.so</arg>
+  <severity>INFO</severity>
+  <timestamp>Tue Jul 14 17:51:24 2026</timestamp>
+</msg>
+<msg id="41" tool="trc">
+  <type>UNLOAD_MODULE</type>
+  <arg>/lib/x86_64-linux-gnu/libuuid.so.1</arg>
+  <severity>INFO</severity>
+  <timestamp>Tue Jul 14 17:51:24 2026</timestamp>
+</msg>
+<msg id="42" tool="trc">
+  <type>UNLOAD_MODULE</type>
+  <arg>/lib/x86_64-linux-gnu/libgcc_s.so.1</arg>
+  <severity>INFO</severity>
+  <timestamp>Tue Jul 14 17:51:24 2026</timestamp>
+</msg>
+<msg id="43" tool="trc">
+  <type>UNLOAD_MODULE</type>
+  <arg>/opt/intel/oneapi/mpi/2021.10.0//libfabric/lib/prov/librxm-fi.so</arg>
+  <severity>INFO</severity>
+  <timestamp>Tue Jul 14 17:51:24 2026</timestamp>
+</msg>
+<msg id="44" tool="trc">
+  <type>UNLOAD_MODULE</type>
+  <arg>/opt/intel/oneapi/mpi/2021.10.0//libfabric/lib/prov/libverbs-1.12-fi.so</arg>
+  <severity>INFO</severity>
+  <timestamp>Tue Jul 14 17:51:24 2026</timestamp>
+</msg>
+<msg id="45" tool="trc">
+  <type>UNLOAD_MODULE</type>
+  <arg>/opt/intel/oneapi/mpi/2021.10.0//libfabric/lib/prov/libverbs-1.1-fi.so</arg>
+  <severity>INFO</severity>
+  <timestamp>Tue Jul 14 17:51:24 2026</timestamp>
+</msg>
+<msg id="46" tool="trc">
+  <type>UNLOAD_MODULE</type>
+  <arg>/lib/x86_64-linux-gnu/librdmacm.so.1</arg>
+  <severity>INFO</severity>
+  <timestamp>Tue Jul 14 17:51:24 2026</timestamp>
+</msg>
+<msg id="47" tool="trc">
+  <type>UNLOAD_MODULE</type>
+  <arg>/lib/x86_64-linux-gnu/libibverbs.so.1</arg>
+  <severity>INFO</severity>
+  <timestamp>Tue Jul 14 17:51:24 2026</timestamp>
+</msg>
+<msg id="48" tool="trc">
+  <type>UNLOAD_MODULE</type>
+  <arg>/lib/x86_64-linux-gnu/libnl-route-3.so.200</arg>
+  <severity>INFO</severity>
+  <timestamp>Tue Jul 14 17:51:24 2026</timestamp>
+</msg>
+<msg id="49" tool="trc">
+  <type>UNLOAD_MODULE</type>
+  <arg>/lib/x86_64-linux-gnu/libnl-3.so.200</arg>
+  <severity>INFO</severity>
+  <timestamp>Tue Jul 14 17:51:24 2026</timestamp>
+</msg>
+<msg id="50" tool="trc">
+  <type>UNLOAD_MODULE</type>
+  <arg>/opt/intel/oneapi/mpi/2021.10.0//libfabric/lib/prov/libtcp-fi.so</arg>
+  <severity>INFO</severity>
+  <timestamp>Tue Jul 14 17:51:24 2026</timestamp>
+</msg>
+<msg id="51" tool="trc">
+  <type>UNLOAD_MODULE</type>
+  <arg>/opt/intel/oneapi/mpi/2021.10.0//libfabric/lib/prov/libshm-fi.so</arg>
+  <severity>INFO</severity>
+  <timestamp>Tue Jul 14 17:51:24 2026</timestamp>
+</msg>
+<msg id="52" tool="trc">
+  <type>UNLOAD_MODULE</type>
+  <arg>/tmp/adv_mpi</arg>
+  <severity>INFO</severity>
+  <timestamp>Tue Jul 14 17:51:24 2026</timestamp>
+</msg>
+<msg id="53" tool="trc">
+  <type>UNLOAD_MODULE</type>
+  <arg>/lib64/ld-linux-x86-64.so.2</arg>
+  <severity>INFO</severity>
+  <timestamp>Tue Jul 14 17:51:24 2026</timestamp>
+</msg>
+<msg id="54" tool="trc">
+  <type>UNLOAD_MODULE</type>
+  <arg>[vdso]</arg>
+  <severity>INFO</severity>
+  <timestamp>Tue Jul 14 17:51:24 2026</timestamp>
+</msg>
+<msg id="55" tool="trc">
+  <type>UNLOAD_MODULE</type>
+  <arg>/opt/intel/oneapi/mpi/2021.10.0//lib/libmpifort.so.12</arg>
+  <severity>INFO</severity>
+  <timestamp>Tue Jul 14 17:51:24 2026</timestamp>
+</msg>
+<msg id="56" tool="trc">
+  <type>UNLOAD_MODULE</type>
+  <arg>/opt/intel/oneapi/mpi/2021.10.0//lib/release/libmpi.so.12</arg>
+  <severity>INFO</severity>
+  <timestamp>Tue Jul 14 17:51:24 2026</timestamp>
+</msg>
+<msg id="57" tool="trc">
+  <type>UNLOAD_MODULE</type>
+  <arg>/lib/x86_64-linux-gnu/libm.so.6</arg>
+  <severity>INFO</severity>
+  <timestamp>Tue Jul 14 17:51:24 2026</timestamp>
+</msg>
+<msg id="58" tool="trc">
+  <type>UNLOAD_MODULE</type>
+  <arg>/lib/x86_64-linux-gnu/libc.so.6</arg>
+  <severity>INFO</severity>
+  <timestamp>Tue Jul 14 17:51:24 2026</timestamp>
+</msg>
+<msg id="59" tool="trc">
+  <type>UNLOAD_MODULE</type>
+  <arg>/lib/x86_64-linux-gnu/librt.so.1</arg>
+  <severity>INFO</severity>
+  <timestamp>Tue Jul 14 17:51:24 2026</timestamp>
+</msg>
+<msg id="60" tool="trc">
+  <type>UNLOAD_MODULE</type>
+  <arg>/lib/x86_64-linux-gnu/libdl.so.2</arg>
+  <severity>INFO</severity>
+  <timestamp>Tue Jul 14 17:51:24 2026</timestamp>
+</msg>
+<msg id="61" tool="trc">
+  <type>UNLOAD_MODULE</type>
+  <arg>/lib/x86_64-linux-gnu/libnuma.so</arg>
+  <severity>INFO</severity>
+  <timestamp>Tue Jul 14 17:51:24 2026</timestamp>
+</msg>
+<msg id="62" tool="trc">
+  <type>UNLOAD_MODULE</type>
+  <arg>/opt/intel/oneapi/mpi/2021.10.0//libfabric/lib/libfabric.so.1</arg>
+  <severity>INFO</severity>
+  <timestamp>Tue Jul 14 17:51:24 2026</timestamp>
+</msg>
+<msg id="63" tool="trc">
+  <type>UNLOAD_MODULE</type>
+  <arg>/lib/x86_64-linux-gnu/libpthread.so.0</arg>
+  <severity>INFO</severity>
+  <timestamp>Tue Jul 14 17:51:24 2026</timestamp>
+</msg>
+<msg id="64" tool="trc">
+  <type>UNLOAD_MODULE</type>
+  <arg>/lib/x86_64-linux-gnu/libucp.so.0</arg>
+  <severity>INFO</severity>
+  <timestamp>Tue Jul 14 17:51:24 2026</timestamp>
+</msg>
+<msg id="65" tool="trc">
+  <type>UNLOAD_MODULE</type>
+  <arg>/lib/x86_64-linux-gnu/libucs.so.0</arg>
+  <severity>INFO</severity>
+  <timestamp>Tue Jul 14 17:51:24 2026</timestamp>
+</msg>
+<msg id="66" tool="trc">
+  <type>UNLOAD_MODULE</type>
+  <arg>/lib/x86_64-linux-gnu/libuct.so.0</arg>
+  <severity>INFO</severity>
+  <timestamp>Tue Jul 14 17:51:24 2026</timestamp>
+</msg>
+<msg id="67" tool="trc">
+  <type>UNLOAD_MODULE</type>
+  <arg>/lib/x86_64-linux-gnu/libucm.so.0</arg>
+  <severity>INFO</severity>
+  <timestamp>Tue Jul 14 17:51:24 2026</timestamp>
+</msg>
+<msg id="68" tool="trc">
+  <type>PROCESS_FINISH</type>
+  <arg>/tmp/adv_mpi</arg>
+  <arg>39857</arg>
+  <arg>0x0</arg>
+  <severity>INFO</severity>
+  <timestamp>Tue Jul 14 17:51:24 2026</timestamp>
+</msg>
+<msg id="69" tool="runtool">
+  <type>app-exit-code</type>
+  <arg>0</arg>
+</msg>
+<msg id="70" tool="runtool">
+  <type>marker-file</type>
+  <arg>/home/stud/S5965588/Desktop/MojiHPC/bench/wk000/advisor/mpi/rank.2/trc000/trc000.advixe</arg>
+</msg>
+<msg id="71" tool="runtool">
+  <type>collector-done</type>
+</msg>
+<msg id="72" tool="runtool">
+  <type>log-end</type>
+  <arg>2026/07/14 17:51:29</arg>
+</msg>
+
+</log>
+

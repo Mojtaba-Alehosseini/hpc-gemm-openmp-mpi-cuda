@@ -1,0 +1,28 @@
+# The report ships as a PDF. The Word/Markdown sources and the pandoc style
+# template are kept locally, not in the repository.
+report/report.docx
+report/report.md
+report/reference-style.docx
+
+# Build artefacts
+*.o
+*.obj
+gemm_serial
+gemm_omp
+gemm_mpi
+gemm_cuda
+devicequery
+src/**/opt.txt
+src/**/*.opt.yaml
+
+# OS / editor noise
+Thumbs.db
+Desktop.ini
+.DS_Store
+~$*
+*.tmp
+.claude/
+.vscode/
+.idea/
+__pycache__/
+*.pyc

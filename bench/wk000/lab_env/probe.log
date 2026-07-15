@@ -1,0 +1,282 @@
+
+==================== DATE / HOST ====================
+
+Tue Jul 14 14:05:36 UTC 2026
+wk000.educ.dibris.local
+S5965588
+Linux wk000 5.18.0-0.deb11.4-amd64 #1 SMP PREEMPT_DYNAMIC Debian 5.18.16-1~bpo11+1 (2022-08-12) x86_64 GNU/Linux
+
+==================== OS / DISTRO ====================
+
+PRETTY_NAME="Debian GNU/Linux 12 (bookworm)"
+NAME="Debian GNU/Linux"
+VERSION_ID="12"
+VERSION="12 (bookworm)"
+VERSION_CODENAME=bookworm
+ID=debian
+HOME_URL="https://www.debian.org/"
+SUPPORT_URL="https://www.debian.org/support"
+BUG_REPORT_URL="https://bugs.debian.org/"
+Distributor ID:	Debian
+Description:	Debian GNU/Linux 12 (bookworm)
+Release:	12
+Codename:	bookworm
+
+==================== CPU TOPOLOGY (lscpu) ====================
+
+Architecture:                    x86_64
+CPU op-mode(s):                  32-bit, 64-bit
+Address sizes:                   46 bits physical, 48 bits virtual
+Byte Order:                      Little Endian
+CPU(s):                          24
+On-line CPU(s) list:             0-23
+Vendor ID:                       GenuineIntel
+Model name:                      12th Gen Intel(R) Core(TM) i9-12900K
+CPU family:                      6
+Model:                           151
+Thread(s) per core:              2
+Core(s) per socket:              16
+Socket(s):                       1
+Stepping:                        2
+CPU(s) scaling MHz:              22%
+CPU max MHz:                     4020.0000
+CPU min MHz:                     800.0000
+BogoMIPS:                        6374.40
+Flags:                           fpu vme de pse tsc msr pae mce cx8 apic sep mtrr pge mca cmov pat pse36 clflush dts acpi mmx fxsr sse sse2 ss ht tm pbe syscall nx pdpe1gb rdtscp lm constant_tsc art arch_perfmon pebs bts rep_good nopl xtopology nonstop_tsc cpuid aperfmperf tsc_known_freq pni pclmulqdq dtes64 monitor ds_cpl vmx smx est tm2 ssse3 sdbg fma cx16 xtpr pdcm pcid sse4_1 sse4_2 x2apic movbe popcnt tsc_deadline_timer aes xsave avx f16c rdrand lahf_lm abm 3dnowprefetch cpuid_fault epb invpcid_single ssbd ibrs ibpb stibp ibrs_enhanced tpr_shadow vnmi flexpriority ept vpid ept_ad fsgsbase tsc_adjust bmi1 avx2 smep bmi2 erms invpcid rdseed adx smap clflushopt clwb intel_pt sha_ni xsaveopt xsavec xgetbv1 xsaves split_lock_detect avx_vnni dtherm ida arat pln pts hwp hwp_notify hwp_act_window hwp_epp hwp_pkg_req hfi umip pku ospke waitpkg gfni vaes vpclmulqdq tme rdpid movdiri movdir64b fsrm md_clear serialize pconfig arch_lbr ibt flush_l1d arch_capabilities
+Virtualization:                  VT-x
+L1d cache:                       640 KiB (16 instances)
+L1i cache:                       768 KiB (16 instances)
+L2 cache:                        14 MiB (10 instances)
+L3 cache:                        30 MiB (1 instance)
+NUMA node(s):                    1
+NUMA node0 CPU(s):               0-23
+Vulnerability Itlb multihit:     Not affected
+Vulnerability L1tf:              Not affected
+Vulnerability Mds:               Not affected
+Vulnerability Meltdown:          Not affected
+Vulnerability Mmio stale data:   Not affected
+Vulnerability Retbleed:          Not affected
+Vulnerability Spec store bypass: Mitigation; Speculative Store Bypass disabled via prctl
+Vulnerability Spectre v1:        Mitigation; usercopy/swapgs barriers and __user pointer sanitization
+Vulnerability Spectre v2:        Mitigation; Enhanced IBRS, IBPB conditional, RSB filling, PBRSB-eIBRS SW sequence
+Vulnerability Srbds:             Not affected
+Vulnerability Tsx async abort:   Not affected
+
+==================== CPU TOPOLOGY (lstopo, text) ====================
+
+/-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------\
+| Machine (63GB total)                                                                                                                                                                                                                                                                                                                          |
+|                                                                                                                                                                                                                                                                                                                                               |
+| /--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------\  ++--+-----++--------+-------------\  /------------------\ |
+| | Package L#0                                                                                                                                                                                                                                                                    |      |4.0       4.0  | PCI 01:00.0 |  | CoProc opencl0d0 | |
+| |                                                                                                                                                                                                                                                                                |      |               \-------------/  |                  | |
+| | /----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------\ |      |                                | 24 compute units | |
+| | | NUMANode L#0 P#0 (63GB)                                                                                                                                                                                                                                                    | |      +-----+-------------\            |                  | |
+| | \----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------/ |      |     | PCI 00:02.0 |            | 62 GB            | |
+| |                                                                                                                                                                                                                                                                                |      |     \-------------/            \------------------/ |
+| | /----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------\ |      |                                                     |
+| | | L3 (30MB)                                                                                                                                                                                                                                                                  | |      +-----+-------------------\                           |
+| | \----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------/ |      |     | PCI 00:0e.0       |                           |
+| |                                                                                                                                                                                                                                                                                |      |     |                   |                           |
+| | /-------------\  /-------------\  /-------------\  /-------------\  /-------------\  /-------------\  /-------------\  /-------------\  /----------------------------------------------------------------\  /----------------------------------------------------------------\ |      |     | /---------------\ |                           |
+| | | L2 (1280KB) |  | L2 (1280KB) |  | L2 (1280KB) |  | L2 (1280KB) |  | L2 (1280KB) |  | L2 (1280KB) |  | L2 (1280KB) |  | L2 (1280KB) |  | L2 (2048KB)                                                    |  | L2 (2048KB)                                                    | |      |     | | Block nvme0n1 | |                           |
+| | \-------------/  \-------------/  \-------------/  \-------------/  \-------------/  \-------------/  \-------------/  \-------------/  \----------------------------------------------------------------/  \----------------------------------------------------------------/ |      |     | |               | |                           |
+| |                                                                                                                                                                                                                                                                                |      |     | | 953 GB        | |                           |
+| | /-------------\  /-------------\  /-------------\  /-------------\  /-------------\  /-------------\  /-------------\  /-------------\  /-------------\  /-------------\  /-------------\  /-------------\  /-------------\  /-------------\  /-------------\  /-------------\ |      |     | \---------------/ |                           |
+| | | L1d (48KB)  |  | L1d (48KB)  |  | L1d (48KB)  |  | L1d (48KB)  |  | L1d (48KB)  |  | L1d (48KB)  |  | L1d (48KB)  |  | L1d (48KB)  |  | L1d (32KB)  |  | L1d (32KB)  |  | L1d (32KB)  |  | L1d (32KB)  |  | L1d (32KB)  |  | L1d (32KB)  |  | L1d (32KB)  |  | L1d (32KB)  | |      |     |                   |                           |
+| | \-------------/  \-------------/  \-------------/  \-------------/  \-------------/  \-------------/  \-------------/  \-------------/  \-------------/  \-------------/  \-------------/  \-------------/  \-------------/  \-------------/  \-------------/  \-------------/ |      |     | /-----------\     |                           |
+| |                                                                                                                                                                                                                                                                                |      |     | | Block sr0 |     |                           |
+| | /-------------\  /-------------\  /-------------\  /-------------\  /-------------\  /-------------\  /-------------\  /-------------\  /-------------\  /-------------\  /-------------\  /-------------\  /-------------\  /-------------\  /-------------\  /-------------\ |      |     | |           |     |                           |
+| | | L1i (32KB)  |  | L1i (32KB)  |  | L1i (32KB)  |  | L1i (32KB)  |  | L1i (32KB)  |  | L1i (32KB)  |  | L1i (32KB)  |  | L1i (32KB)  |  | L1i (64KB)  |  | L1i (64KB)  |  | L1i (64KB)  |  | L1i (64KB)  |  | L1i (64KB)  |  | L1i (64KB)  |  | L1i (64KB)  |  | L1i (64KB)  | |      |     | | 1023 MB   |     |                           |
+| | \-------------/  \-------------/  \-------------/  \-------------/  \-------------/  \-------------/  \-------------/  \-------------/  \-------------/  \-------------/  \-------------/  \-------------/  \-------------/  \-------------/  \-------------/  \-------------/ |      |     | \-----------/     |                           |
+| |                                                                                                                                                                                                                                                                                |      |     \-------------------/                           |
+| | /-------------\  /-------------\  /-------------\  /-------------\  /-------------\  /-------------\  /-------------\  /-------------\  /-------------\  /-------------\  /-------------\  /-------------\  /-------------\  /-------------\  /-------------\  /-------------\ |      |                                                     |
+| | | Core L#0    |  | Core L#1    |  | Core L#2    |  | Core L#3    |  | Core L#4    |  | Core L#5    |  | Core L#6    |  | Core L#7    |  | Core L#8    |  | Core L#9    |  | Core L#10   |  | Core L#11   |  | Core L#12   |  | Core L#13   |  | Core L#14   |  | Core L#15   | |      +-----+--------------\                                |
+| | |             |  |             |  |             |  |             |  |             |  |             |  |             |  |             |  |             |  |             |  |             |  |             |  |             |  |             |  |             |  |             | |            | PCI 00:1f.6  |                                |
+| | | /---------\ |  | /---------\ |  | /---------\ |  | /---------\ |  | /---------\ |  | /---------\ |  | /---------\ |  | /---------\ |  | /---------\ |  | /---------\ |  | /---------\ |  | /---------\ |  | /---------\ |  | /---------\ |  | /---------\ |  | /---------\ | |            |              |                                |
+| | | | PU L#0  | |  | | PU L#2  | |  | | PU L#4  | |  | | PU L#6  | |  | | PU L#8  | |  | | PU L#10 | |  | | PU L#12 | |  | | PU L#14 | |  | | PU L#16 | |  | | PU L#17 | |  | | PU L#18 | |  | | PU L#19 | |  | | PU L#20 | |  | | PU L#21 | |  | | PU L#22 | |  | | PU L#23 | | |            | /----------\ |                                |
+| | | |         | |  | |         | |  | |         | |  | |         | |  | |         | |  | |         | |  | |         | |  | |         | |  | |         | |  | |         | |  | |         | |  | |         | |  | |         | |  | |         | |  | |         | |  | |         | | |            | | Net eno1 | |                                |
+| | | |   P#0   | |  | |   P#2   | |  | |   P#4   | |  | |   P#6   | |  | |   P#8   | |  | |  P#10   | |  | |  P#12   | |  | |  P#14   | |  | |  P#16   | |  | |  P#17   | |  | |  P#18   | |  | |  P#19   | |  | |  P#20   | |  | |  P#21   | |  | |  P#22   | |  | |  P#23   | | |            | \----------/ |                                |
+| | | \---------/ |  | \---------/ |  | \---------/ |  | \---------/ |  | \---------/ |  | \---------/ |  | \---------/ |  | \---------/ |  | \---------/ |  | \---------/ |  | \---------/ |  | \---------/ |  | \---------/ |  | \---------/ |  | \---------/ |  | \---------/ | |            \--------------/                                |
+| | | /---------\ |  | /---------\ |  | /---------\ |  | /---------\ |  | /---------\ |  | /---------\ |  | /---------\ |  | /---------\ |  \-------------/  \-------------/  \-------------/  \-------------/  \-------------/  \-------------/  \-------------/  \-------------/ |                                                            |
+| | | | PU L#1  | |  | | PU L#3  | |  | | PU L#5  | |  | | PU L#7  | |  | | PU L#9  | |  | | PU L#11 | |  | | PU L#13 | |  | | PU L#15 | |                                                                                                                                         |  /------------------\                                      |
+| | | |         | |  | |         | |  | |         | |  | |         | |  | |         | |  | |         | |  | |         | |  | |         | |                                                                                                                                         |  | CoProc opencl2d0 |                                      |
+| | | |   P#1   | |  | |   P#3   | |  | |   P#5   | |  | |   P#7   | |  | |   P#9   | |  | |  P#11   | |  | |  P#13   | |  | |  P#15   | |                                                                                                                                         |  |                  |                                      |
+| | | \---------/ |  | \---------/ |  | \---------/ |  | \---------/ |  | \---------/ |  | \---------/ |  | \---------/ |  | \---------/ |                                                                                                                                         |  | 32 compute units |                                      |
+| | \-------------/  \-------------/  \-------------/  \-------------/  \-------------/  \-------------/  \-------------/  \-------------/                                                                                                                                         |  |                  |                                      |
+| \--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------/  | 50 GB            |                                      |
+|                                                                                                                                                                                                                                                                                     \------------------/                                      |
+\-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------/
+/-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------\
+| Host: wk000                                                                                                                                                                                                                                                                                                                                   |
+|                                                                                                                                                                                                                                                                                                                                               |
+| Date: Tue Jul 14 16:05:37 2026                                                                                                                                                                                                                                                                                                                |
+\-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------/
+
+==================== /proc/cpuinfo (first core) ====================
+
+processor	: 0
+vendor_id	: GenuineIntel
+cpu family	: 6
+model		: 151
+model name	: 12th Gen Intel(R) Core(TM) i9-12900K
+stepping	: 2
+microcode	: 0x3a
+cpu MHz		: 3200.000
+cache size	: 30720 KB
+physical id	: 0
+siblings	: 24
+core id		: 0
+cpu cores	: 16
+apicid		: 0
+initial apicid	: 0
+fpu		: yes
+fpu_exception	: yes
+cpuid level	: 32
+wp		: yes
+flags		: fpu vme de pse tsc msr pae mce cx8 apic sep mtrr pge mca cmov pat pse36 clflush dts acpi mmx fxsr sse sse2 ss ht tm pbe syscall nx pdpe1gb rdtscp lm constant_tsc art arch_perfmon pebs bts rep_good nopl xtopology nonstop_tsc cpuid aperfmperf tsc_known_freq pni pclmulqdq dtes64 monitor ds_cpl vmx smx est tm2 ssse3 sdbg fma cx16 xtpr pdcm pcid sse4_1 sse4_2 x2apic movbe popcnt tsc_deadline_timer aes xsave avx f16c rdrand lahf_lm abm 3dnowprefetch cpuid_fault epb invpcid_single ssbd ibrs ibpb stibp ibrs_enhanced tpr_shadow vnmi flexpriority ept vpid ept_ad fsgsbase tsc_adjust bmi1 avx2 smep bmi2 erms invpcid rdseed adx smap clflushopt clwb intel_pt sha_ni xsaveopt xsavec xgetbv1 xsaves split_lock_detect avx_vnni dtherm ida arat pln pts hwp hwp_notify hwp_act_window hwp_epp hwp_pkg_req hfi umip pku ospke waitpkg gfni vaes vpclmulqdq tme rdpid movdiri movdir64b fsrm md_clear serialize pconfig arch_lbr ibt flush_l1d arch_capabilities
+vmx flags	: vnmi preemption_timer posted_intr invvpid ept_x_only ept_ad ept_1gb flexpriority apicv tsc_offset vtpr mtf vapic ept vpid unrestricted_guest vapic_reg vid ple shadow_vmcs ept_mode_based_exec tsc_scaling usr_wait_pause
+bugs		: spectre_v1 spectre_v2 spec_store_bypass swapgs eibrs_pbrsb
+bogomips	: 6374.40
+clflush size	: 64
+cache_alignment	: 64
+address sizes	: 46 bits physical, 48 bits virtual
+power management:
+
+
+==================== MEMORY ====================
+
+               total        used        free      shared  buff/cache   available
+Mem:            62Gi       2.6Gi        58Gi       346Mi       2.0Gi        59Gi
+Swap:             0B          0B          0B
+
+----- NUMA -----
+numactl not installed
+
+==================== ULIMITS ====================
+
+real-time non-blocking time  (microseconds, -R) unlimited
+core file size              (blocks, -c) 0
+data seg size               (kbytes, -d) unlimited
+scheduling priority                 (-e) 0
+file size                   (blocks, -f) unlimited
+pending signals                     (-i) 255952
+max locked memory           (kbytes, -l) unlimited
+max memory size             (kbytes, -m) unlimited
+open files                          (-n) 1024
+pipe size                (512 bytes, -p) 8
+POSIX message queues         (bytes, -q) 819200
+real-time priority                  (-r) 95
+stack size                  (kbytes, -s) 8192
+cpu time                   (seconds, -t) unlimited
+max user processes                  (-u) 255952
+virtual memory              (kbytes, -v) unlimited
+file locks                          (-x) unlimited
+
+==================== CORES / THREADS ====================
+
+nproc            = 24
+nproc --all      = 24
+physical cores   = 16
+logical threads  = 24
+
+==================== COMPILER TOOLCHAINS ====================
+
+----- Intel oneAPI ----
+Intel(R) oneAPI DPC++/C++ Compiler 2023.2.0 (2023.2.0.20230721)
+Target: x86_64-unknown-linux-gnu
+Thread model: posix
+InstalledDir: /opt/intel/oneapi/compiler/2023.2.1/linux/bin-llvm
+Configuration file: /opt/intel/oneapi/compiler/2023.2.1/linux/bin-llvm/../bin/icx.cfg
+icc (ICC) 2021.10.0 20230609
+Copyright (C) 1985-2023 Intel Corporation.  All rights reserved.
+
+
+----- GCC ----
+gcc (Debian 12.2.0-14+deb12u1) 12.2.0
+Copyright (C) 2022 Free Software Foundation, Inc.
+This is free software; see the source for copying conditions.  There is NO
+warranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+
+
+----- Clang ----
+Debian clang version 14.0.6
+Target: x86_64-pc-linux-gnu
+Thread model: posix
+InstalledDir: /usr/bin
+
+----- Intel MPI ----
+icc (ICC) 2021.10.0 20230609
+Copyright (C) 1985-2023 Intel Corporation.  All rights reserved.
+
+Intel(R) oneAPI DPC++/C++ Compiler 2023.2.0 (2023.2.0.20230721)
+Target: x86_64-unknown-linux-gnu
+Thread model: posix
+InstalledDir: /opt/intel/oneapi/compiler/2023.2.1/linux/bin-llvm
+Configuration file: /opt/intel/oneapi/compiler/2023.2.1/linux/bin-llvm/../bin/icx.cfg
+Intel(R) MPI Library for Linux* OS, Version 2021.10 Build 20230619 (id: c2e19c2f3e)
+Copyright 2003-2023, Intel Corporation.
+
+----- OpenMPI / MPICH ----
+gcc (Debian 12.2.0-14+deb12u1) 12.2.0
+Copyright (C) 2022 Free Software Foundation, Inc.
+This is free software; see the source for copying conditions.  There is NO
+warranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+
+/opt/intel/oneapi/mpi/2021.10.0//bin/mpirun
+/opt/intel/oneapi/mpi/2021.10.0//bin/mpiexec
+
+----- CUDA ----
+
+----- OpenMP version reported by compilers ----
+openmp=201511
+openmp=201811
+
+==================== GPU (if any) ====================
+
+Tue Jul 14 16:05:39 2026       
++---------------------------------------------------------------------------------------+
+| NVIDIA-SMI 535.247.01             Driver Version: 535.247.01   CUDA Version: 12.2     |
+|-----------------------------------------+----------------------+----------------------+
+| GPU  Name                 Persistence-M | Bus-Id        Disp.A | Volatile Uncorr. ECC |
+| Fan  Temp   Perf          Pwr:Usage/Cap |         Memory-Usage | GPU-Util  Compute M. |
+|                                         |                      |               MIG M. |
+|=========================================+======================+======================|
+|   0  NVIDIA T400                    On  | 00000000:01:00.0 Off |                  N/A |
+| 38%   36C    P8              N/A /  31W |      5MiB /  2048MiB |      0%      Default |
+|                                         |                      |                  N/A |
++-----------------------------------------+----------------------+----------------------+
+                                                                                         
++---------------------------------------------------------------------------------------+
+| Processes:                                                                            |
+|  GPU   GI   CI        PID   Type   Process name                            GPU Memory |
+|        ID   ID                                                             Usage      |
+|=======================================================================================|
+|    0   N/A  N/A      1624      G   /usr/lib/xorg/Xorg                            4MiB |
++---------------------------------------------------------------------------------------+
+GPU 0: NVIDIA T400 (UUID: GPU-4c83385b-77d4-ce89-a02c-adcf91f34108)
+
+----- AMD ROCm -----
+
+==================== INTEL ONEAPI SETVARS PATH ====================
+
+/opt/intel/oneapi/setvars.sh
+2023.2.0
+2023.2.1
+latest
+
+==================== ENV (relevant variables only) ====================
+
+INTELFPGAOCLSDKROOT=/opt/intel/oneapi/compiler/2023.2.1/linux/lib/oclfpga
+INTEL_LICENSE_FILE=/opt/intel/licenses:/home/stud/S5965588/intel/licenses
+INTEL_PYTHONHOME=/opt/intel/oneapi/debugger/2023.2.0/dep
+I_MPI_ROOT=/opt/intel/oneapi/mpi/2021.10.0
+LD_LIBRARY_PATH=/opt/intel/oneapi/tbb/2021.10.0/env/../lib/intel64/gcc4.8:/opt/intel/oneapi/mpi/2021.10.0//libfabric/lib:/opt/intel/oneapi/mpi/2021.10.0//lib/release:/opt/intel/oneapi/mpi/2021.10.0//lib:/opt/intel/oneapi/mkl/2023.2.0/lib/intel64:/opt/intel/oneapi/itac/2021.10.0/slib:/opt/intel/oneapi/ipp/2021.9.0/lib/intel64:/opt/intel/oneapi/ippcp/2021.8.0/lib/intel64:/opt/intel/oneapi/ipp/2021.9.0/lib/intel64:/opt/intel/oneapi/dnnl/2023.2.0/cpu_dpcpp_gpu_dpcpp/lib:/opt/intel/oneapi/debugger/2023.2.0/gdb/intel64/lib:/opt/intel/oneapi/debugger/2023.2.0/libipt/intel64/lib:/opt/intel/oneapi/debugger/2023.2.0/dep/lib:/opt/intel/oneapi/dal/2023.2.0/lib/intel64:/opt/intel/oneapi/compiler/2023.2.1/linux/lib:/opt/intel/oneapi/compiler/2023.2.1/linux/lib/x64:/opt/intel/oneapi/compiler/2023.2.1/linux/lib/oclfpga/host/linux64/lib:/opt/intel/oneapi/compiler/2023.2.1/linux/compiler/lib/intel64_lin:/opt/intel/oneapi/ccl/2021.10.0/lib/cpu_gpu_dpcpp
+MKLROOT=/opt/intel/oneapi/mkl/2023.2.0
+PATH=/opt/intel/oneapi/vtune/2023.2.0/bin64:/opt/intel/oneapi/mpi/2021.10.0//libfabric/bin:/opt/intel/oneapi/mpi/2021.10.0//bin:/opt/intel/oneapi/mkl/2023.2.0/bin/intel64:/opt/intel/oneapi/itac/2021.10.0/bin:/opt/intel/oneapi/inspector/2023.2.0/bin64:/opt/intel/oneapi/dpcpp-ct/2023.2.0/bin:/opt/intel/oneapi/dev-utilities/2021.10.0/bin:/opt/intel/oneapi/debugger/2023.2.0/gdb/intel64/bin:/opt/intel/oneapi/compiler/2023.2.1/linux/lib/oclfpga/bin:/opt/intel/oneapi/compiler/2023.2.1/linux/bin/intel64:/opt/intel/oneapi/compiler/2023.2.1/linux/bin:/opt/intel/oneapi/advisor/2023.2.0/bin64:/usr/local/bin:/usr/bin:/bin:/usr/local/games:/usr/games:/usr/lib/anaconda3/bin:/usr/local/MATLAB//R2022b/bin:/opt/openoffice4/program:/opt/eclipse:/usr/lib/jvm/default-java/bin:/usr/lib/jvm/java-11-openjdk-amd64/bin:/usr/share/clang/scan-build-11/bin:/usr/lib/llvm-11/bin
+
+==================== DONE ====================
+
+If you can, also run the CUDA devicequery binary from
+    Course materials/devicequery/devicequery.cu
+and paste its output below.

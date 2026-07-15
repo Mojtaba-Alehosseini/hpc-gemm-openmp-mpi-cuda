@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<!-- <!DOCTYPE IntelParallelAdvisorSummaryCollection SYSTEM  "IntelParallelAdvisorSummaryCollection.dtd"> -->
+
+<IntelParallelAdvisorSummary version="" 
+                             kind="DATAKIND_SURVEY_EX" >
+  <hotspot filename="/home/stud/S5965588/Desktop/MojiHPC/src/openmp/gemm_omp.c"
+           line_no="77"
+           routine="dgemm_omp_blocked"
+           is_vectorized="2"
+           self_time="8.663663E+00"
+           total_time="8.663663E+00"
+           trip_counts=""
+           func_instance="12"
+           priority="0"/>
+  <hotspot filename="/home/stud/S5965588/Desktop/MojiHPC/src/openmp/gemm_omp.c"
+           line_no="72"
+           routine="dgemm_omp_blocked"
+           is_vectorized="1"
+           self_time="1.327708E+00"
+           total_time="9.991370E+00"
+           trip_counts=""
+           func_instance="15"
+           priority="0"/>
+  <hotspot filename="/home/stud/S5965588/Desktop/MojiHPC/src/openmp/gemm_omp.c"
+           line_no="32"
+           routine="first_touch_init"
+           is_vectorized="2"
+           self_time="1.342683E-01"
+           total_time="1.342683E-01"
+           trip_counts=""
+           func_instance="6"
+           priority="0"/>
+  <hotspot filename="/home/stud/S5965588/Desktop/MojiHPC/src/openmp/gemm_omp.c"
+           line_no="71"
+           routine="dgemm_omp_blocked"
+           is_vectorized="0"
+           self_time="7.599158E-02"
+           total_time="1.006736E+01"
+           trip_counts=""
+           func_instance="16"
+           priority="0"/>
+  <hotspot filename=""
+           line_no="4294967295"
+           routine="__intel_avx_rep_memset"
+           is_vectorized="1"
+           self_time="1.204243E-02"
+           total_time="1.204243E-02"
+           trip_counts=""
+           func_instance="30"
+           priority="0"/>
+</IntelParallelAdvisorSummary >

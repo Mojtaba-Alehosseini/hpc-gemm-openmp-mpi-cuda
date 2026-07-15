@@ -1,0 +1,30 @@
+{
+  "device_cc": 6.0,
+  "arch": "sm_60",
+  "peak_fp64": 4761.3,
+  "peak_bw": 732.2,
+  "ridge": 6.503,
+  "ai_assumed_from_t4": 5.57,
+  "regime": "MEMORY bound",
+  "per_block": {
+    "8": {
+      "ai_model": 1.0,
+      "ai_l2": 1.3925,
+      "roof_model": 732.2,
+      "roof_l2": 1019.5885000000001
+    },
+    "16": {
+      "ai_model": 2.0,
+      "ai_l2": 2.785,
+      "roof_model": 1464.4,
+      "roof_l2": 2039.1770000000001
+    },
+    "32": {
+      "ai_model": 4.0,
+      "ai_l2": 5.57,
+      "roof_model": 2928.8,
+      "roof_l2": 4078.3540000000003
+    }
+  },
+  "predicted_spread": 4.0
+}

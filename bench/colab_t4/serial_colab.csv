@@ -1,0 +1,10 @@
+variant,kernel,n,threads,trial,time_s,gflops,checksum_ok,notes
+serial_colab,blocked,5000,1,0,23.847680,10.483,1,"bs=64"
+serial_colab,blocked,5000,1,1,23.716640,10.541,1,"bs=64"
+serial_colab,blocked,5000,1,2,23.921944,10.451,1,"bs=64"
+serial_colab,blocked,10000,1,0,214.713726,9.315,1,"bs=64"
+serial_colab,blocked,10000,1,1,209.282569,9.556,1,"bs=64"
+serial_colab,blocked,10000,1,2,208.209247,9.606,1,"bs=64"
+serial_colab,blocked,15000,1,0,657.397193,10.268,1,"bs=64"
+serial_colab,blocked,15000,1,1,651.163241,10.366,1,"bs=64"
+serial_colab,blocked,15000,1,2,649.066763,10.400,1,"bs=64"

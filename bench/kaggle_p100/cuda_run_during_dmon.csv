@@ -1,0 +1,12 @@
+# GPU: Tesla P100-PCIE-16GB  CC 6.0  SMs 56  VRAM 17.06 GB
+variant,kernel,n,threads,trial,time_s,gflops,checksum_ok,notes
+cuda,tiled,10000,32,0,1.612252,1240.501,1,"block=32;t_kernel=1.6123;t_e2e=2.1351;timing=kernel"
+cuda,tiled,10000,32,0,2.135093,936.727,1,"block=32;t_kernel=1.6123;t_e2e=2.1351;timing=e2e"
+cuda,tiled,10000,32,1,1.611382,1241.170,1,"block=32;t_kernel=1.6114;t_e2e=2.1385;timing=kernel"
+cuda,tiled,10000,32,1,2.138530,935.222,1,"block=32;t_kernel=1.6114;t_e2e=2.1385;timing=e2e"
+cuda,tiled,10000,32,2,1.611441,1241.125,1,"block=32;t_kernel=1.6114;t_e2e=2.1520;timing=kernel"
+cuda,tiled,10000,32,2,2.151987,929.374,1,"block=32;t_kernel=1.6114;t_e2e=2.1520;timing=e2e"
+cuda,tiled,10000,32,3,1.611066,1241.414,1,"block=32;t_kernel=1.6111;t_e2e=2.1484;timing=kernel"
+cuda,tiled,10000,32,3,2.148381,930.934,1,"block=32;t_kernel=1.6111;t_e2e=2.1484;timing=e2e"
+cuda,tiled,10000,32,4,1.612145,1240.583,1,"block=32;t_kernel=1.6121;t_e2e=2.1580;timing=kernel"
+cuda,tiled,10000,32,4,2.157959,926.802,1,"block=32;t_kernel=1.6121;t_e2e=2.1580;timing=e2e"

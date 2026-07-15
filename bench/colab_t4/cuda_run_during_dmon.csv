@@ -1,0 +1,12 @@
+# GPU: Tesla T4  CC 7.5  SMs 40  VRAM 15.64 GB
+variant,kernel,n,threads,trial,time_s,gflops,checksum_ok,notes
+cuda,tiled,10000,32,0,8.778674,227.825,1,"block=32;t_kernel=8.7787;t_e2e=9.3366;timing=kernel"
+cuda,tiled,10000,32,0,9.336625,214.210,1,"block=32;t_kernel=8.7787;t_e2e=9.3366;timing=e2e"
+cuda,tiled,10000,32,1,8.833204,226.418,1,"block=32;t_kernel=8.8332;t_e2e=9.3715;timing=kernel"
+cuda,tiled,10000,32,1,9.371451,213.414,1,"block=32;t_kernel=8.8332;t_e2e=9.3715;timing=e2e"
+cuda,tiled,10000,32,2,8.991090,222.442,1,"block=32;t_kernel=8.9911;t_e2e=9.5346;timing=kernel"
+cuda,tiled,10000,32,2,9.534631,209.762,1,"block=32;t_kernel=8.9911;t_e2e=9.5346;timing=e2e"
+cuda,tiled,10000,32,3,9.023740,221.638,1,"block=32;t_kernel=9.0237;t_e2e=9.5639;timing=kernel"
+cuda,tiled,10000,32,3,9.563890,209.120,1,"block=32;t_kernel=9.0237;t_e2e=9.5639;timing=e2e"
+cuda,tiled,10000,32,4,8.957483,223.277,1,"block=32;t_kernel=8.9575;t_e2e=9.5165;timing=kernel"
+cuda,tiled,10000,32,4,9.516514,210.161,1,"block=32;t_kernel=8.9575;t_e2e=9.5165;timing=e2e"

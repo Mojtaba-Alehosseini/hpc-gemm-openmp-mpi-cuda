@@ -1,0 +1,553 @@
+Global optimization report for : main
+
+LOOP BEGIN at gemm_serial.c (31, 9)
+<Distributed chunk1>
+<Multiversioned v1>
+    remark #25426: Loop distributed (2 way) for perfect loopnest formation
+    remark #25567: 2 loops have been collapsed
+    remark #25408: memset generated
+    remark #25562: The loop has been multiversioned for the small trip count
+LOOP END
+
+LOOP BEGIN at gemm_serial.c (98, 5)
+<Multiversioned v2>
+    remark #15319: Loop was not vectorized: novector directive used
+LOOP END
+
+LOOP BEGIN at gemm_serial.c (98, 5)
+<Multiversioned v2>
+    remark #15300: LOOP WAS VECTORIZED
+    remark #15305: vectorization support: vector length 4
+    remark #15475: --- begin vector loop cost summary ---
+    remark #15476: scalar cost: 5.000000 
+    remark #15477: vector cost: 2.281250 
+    remark #15478: estimated potential speedup: 2.031250 
+    remark #15309: vectorization support: normalized vectorization overhead 0.875000
+    remark #15482: vectorized math library calls: 0 
+    remark #15484: vector function calls: 0 
+    remark #15485: serialized function calls: 0
+    remark #15488: --- end vector loop cost summary ---
+    remark #15447: --- begin vector loop memory reference summary ---
+    remark #15450: unmasked unaligned unit stride loads: 0 
+    remark #15451: unmasked unaligned unit stride stores: 3 
+    remark #15456: masked unaligned unit stride loads: 0 
+    remark #15457: masked unaligned unit stride stores: 0 
+    remark #15458: masked indexed (or gather) loads: 0 
+    remark #15459: masked indexed (or scatter) stores: 0 
+    remark #15462: unmasked indexed (or gather) loads: 0 
+    remark #15463: unmasked indexed (or scatter) stores: 0 
+    remark #15554: Unmasked VLS-optimized loads (each part of the group counted separately): 0
+    remark #15555: Masked VLS-optimized loads (each part of the group counted separately): 0
+    remark #15556: Unmasked VLS-optimized stores (each part of the group counted separately): 0
+    remark #15557: Masked VLS-optimized stores (each part of the group counted separately): 0
+    remark #15497: vector compress: 0 
+    remark #15498: vector expand: 0 
+    remark #15474: --- end vector loop memory reference summary ---
+LOOP END
+
+LOOP BEGIN at gemm_serial.c (98, 5)
+<Remainder loop for vectorization>
+LOOP END
+
+LOOP BEGIN at gemm_serial.c (98, 5)
+<Multiversioned v1>
+<Multiversioned v1>
+    remark #25228: Loop multiversioned for Data Dependence
+    remark #25408: memset generated
+    remark #25562: The loop has been multiversioned for the small trip count
+    remark #15300: LOOP WAS VECTORIZED
+    remark #15305: vectorization support: vector length 4
+    remark #15475: --- begin vector loop cost summary ---
+    remark #15476: scalar cost: 4.000000 
+    remark #15477: vector cost: 1.937500 
+    remark #15478: estimated potential speedup: 2.031250 
+    remark #15309: vectorization support: normalized vectorization overhead 1.031250
+    remark #15482: vectorized math library calls: 0 
+    remark #15484: vector function calls: 0 
+    remark #15485: serialized function calls: 0
+    remark #15488: --- end vector loop cost summary ---
+    remark #15447: --- begin vector loop memory reference summary ---
+    remark #15450: unmasked unaligned unit stride loads: 0 
+    remark #15451: unmasked unaligned unit stride stores: 2 
+    remark #15456: masked unaligned unit stride loads: 0 
+    remark #15457: masked unaligned unit stride stores: 0 
+    remark #15458: masked indexed (or gather) loads: 0 
+    remark #15459: masked indexed (or scatter) stores: 0 
+    remark #15462: unmasked indexed (or gather) loads: 0 
+    remark #15463: unmasked indexed (or scatter) stores: 0 
+    remark #15554: Unmasked VLS-optimized loads (each part of the group counted separately): 0
+    remark #15555: Masked VLS-optimized loads (each part of the group counted separately): 0
+    remark #15556: Unmasked VLS-optimized stores (each part of the group counted separately): 0
+    remark #15557: Masked VLS-optimized stores (each part of the group counted separately): 0
+    remark #15497: vector compress: 0 
+    remark #15498: vector expand: 0 
+    remark #15474: --- end vector loop memory reference summary ---
+LOOP END
+
+LOOP BEGIN at gemm_serial.c (98, 5)
+<Remainder loop for vectorization>
+LOOP END
+
+LOOP BEGIN at gemm_serial.c (147, 5)
+
+    LOOP BEGIN at gemm_serial.c (72, 5)
+        remark #15553: loop was not vectorized: outer loop is not an auto-vectorization candidate.
+
+        LOOP BEGIN at gemm_serial.c (74, 9)
+            remark #15553: loop was not vectorized: outer loop is not an auto-vectorization candidate.
+
+            LOOP BEGIN at gemm_serial.c (76, 13)
+            <Predicate Optimized v1>
+                remark #25423: Invariant If condition at line 80 hoisted out of this loop
+                remark #15553: loop was not vectorized: outer loop is not an auto-vectorization candidate.
+
+                LOOP BEGIN at gemm_serial.c (79, 17)
+                    remark #15553: loop was not vectorized: outer loop is not an auto-vectorization candidate.
+
+                    LOOP BEGIN at gemm_serial.c (80, 21)
+                        remark #25540: Loop unrolled and jammed by 8
+                        remark #15553: loop was not vectorized: outer loop is not an auto-vectorization candidate.
+
+                        LOOP BEGIN at gemm_serial.c (85, 25)
+                            remark #15300: LOOP WAS VECTORIZED
+                            remark #15305: vectorization support: vector length 4
+                            remark #15475: --- begin vector loop cost summary ---
+                            remark #15476: scalar cost: 51.000000 
+                            remark #15477: vector cost: 15.000000 
+                            remark #15478: estimated potential speedup: 3.312500 
+                            remark #15309: vectorization support: normalized vectorization overhead 0.125000
+                            remark #15482: vectorized math library calls: 0 
+                            remark #15484: vector function calls: 0 
+                            remark #15485: serialized function calls: 0
+                            remark #15488: --- end vector loop cost summary ---
+                            remark #15447: --- begin vector loop memory reference summary ---
+                            remark #15450: unmasked unaligned unit stride loads: 16 
+                            remark #15451: unmasked unaligned unit stride stores: 8 
+                            remark #15456: masked unaligned unit stride loads: 0 
+                            remark #15457: masked unaligned unit stride stores: 0 
+                            remark #15458: masked indexed (or gather) loads: 0 
+                            remark #15459: masked indexed (or scatter) stores: 0 
+                            remark #15462: unmasked indexed (or gather) loads: 0 
+                            remark #15463: unmasked indexed (or scatter) stores: 0 
+                            remark #15554: Unmasked VLS-optimized loads (each part of the group counted separately): 0
+                            remark #15555: Masked VLS-optimized loads (each part of the group counted separately): 0
+                            remark #15556: Unmasked VLS-optimized stores (each part of the group counted separately): 0
+                            remark #15557: Masked VLS-optimized stores (each part of the group counted separately): 0
+                            remark #15497: vector compress: 0 
+                            remark #15498: vector expand: 0 
+                            remark #15474: --- end vector loop memory reference summary ---
+                            remark #25583: Number of Array Refs Scalar Replaced In Loop: 14
+                        LOOP END
+
+                        LOOP BEGIN at gemm_serial.c (85, 25)
+                        <Remainder loop for vectorization>
+                            remark #25583: Number of Array Refs Scalar Replaced In Loop: 14
+                        LOOP END
+                    LOOP END
+
+                    LOOP BEGIN at gemm_serial.c (80, 21)
+                    <Remainder loop>
+                        remark #15553: loop was not vectorized: outer loop is not an auto-vectorization candidate.
+
+                        LOOP BEGIN at gemm_serial.c (85, 25)
+                            remark #15300: LOOP WAS VECTORIZED
+                            remark #15305: vectorization support: vector length 4
+                            remark #15475: --- begin vector loop cost summary ---
+                            remark #15476: scalar cost: 9.000000 
+                            remark #15477: vector cost: 3.187500 
+                            remark #15478: estimated potential speedup: 2.750000 
+                            remark #15309: vectorization support: normalized vectorization overhead 0.625000
+                            remark #15482: vectorized math library calls: 0 
+                            remark #15484: vector function calls: 0 
+                            remark #15485: serialized function calls: 0
+                            remark #15488: --- end vector loop cost summary ---
+                            remark #15447: --- begin vector loop memory reference summary ---
+                            remark #15450: unmasked unaligned unit stride loads: 2 
+                            remark #15451: unmasked unaligned unit stride stores: 1 
+                            remark #15456: masked unaligned unit stride loads: 0 
+                            remark #15457: masked unaligned unit stride stores: 0 
+                            remark #15458: masked indexed (or gather) loads: 0 
+                            remark #15459: masked indexed (or scatter) stores: 0 
+                            remark #15462: unmasked indexed (or gather) loads: 0 
+                            remark #15463: unmasked indexed (or scatter) stores: 0 
+                            remark #15554: Unmasked VLS-optimized loads (each part of the group counted separately): 0
+                            remark #15555: Masked VLS-optimized loads (each part of the group counted separately): 0
+                            remark #15556: Unmasked VLS-optimized stores (each part of the group counted separately): 0
+                            remark #15557: Masked VLS-optimized stores (each part of the group counted separately): 0
+                            remark #15497: vector compress: 0 
+                            remark #15498: vector expand: 0 
+                            remark #15474: --- end vector loop memory reference summary ---
+                        LOOP END
+
+                        LOOP BEGIN at gemm_serial.c (85, 25)
+                        <Remainder loop for vectorization>
+                        LOOP END
+                    LOOP END
+                LOOP END
+            LOOP END
+
+            LOOP BEGIN at gemm_serial.c (76, 13)
+            <Predicate Optimized v2>
+
+                LOOP BEGIN at gemm_serial.c (79, 17)
+                LOOP END
+            LOOP END
+        LOOP END
+    LOOP END
+
+    LOOP BEGIN at gemm_serial.c (48, 5)
+        remark #15553: loop was not vectorized: outer loop is not an auto-vectorization candidate.
+
+        LOOP BEGIN at gemm_serial.c (49, 9)
+            remark #15553: loop was not vectorized: outer loop is not an auto-vectorization candidate.
+
+            LOOP BEGIN at gemm_serial.c (56, 13)
+                remark #15553: loop was not vectorized: outer loop is not an auto-vectorization candidate.
+
+                LOOP BEGIN at gemm_serial.c (48, 5)
+                    remark #25566: blocked by 64
+                    remark #15553: loop was not vectorized: outer loop is not an auto-vectorization candidate.
+
+                    LOOP BEGIN at gemm_serial.c (49, 9)
+                        remark #25566: blocked by 64
+                        remark #25540: Loop unrolled and jammed by 8
+                        remark #15553: loop was not vectorized: outer loop is not an auto-vectorization candidate.
+
+                        LOOP BEGIN at gemm_serial.c (56, 13)
+                            remark #25566: blocked by 64
+                            remark #25563: Load hoisted out of the loop
+                            remark #15300: LOOP WAS VECTORIZED
+                            remark #15305: vectorization support: vector length 4
+                            remark #15475: --- begin vector loop cost summary ---
+                            remark #15476: scalar cost: 51.000000 
+                            remark #15477: vector cost: 15.000000 
+                            remark #15478: estimated potential speedup: 3.390625 
+                            remark #15309: vectorization support: normalized vectorization overhead 0.125000
+                            remark #15482: vectorized math library calls: 0 
+                            remark #15484: vector function calls: 0 
+                            remark #15485: serialized function calls: 0
+                            remark #15488: --- end vector loop cost summary ---
+                            remark #15447: --- begin vector loop memory reference summary ---
+                            remark #15450: unmasked unaligned unit stride loads: 16 
+                            remark #15451: unmasked unaligned unit stride stores: 8 
+                            remark #15456: masked unaligned unit stride loads: 0 
+                            remark #15457: masked unaligned unit stride stores: 0 
+                            remark #15458: masked indexed (or gather) loads: 0 
+                            remark #15459: masked indexed (or scatter) stores: 0 
+                            remark #15462: unmasked indexed (or gather) loads: 0 
+                            remark #15463: unmasked indexed (or scatter) stores: 0 
+                            remark #15554: Unmasked VLS-optimized loads (each part of the group counted separately): 0
+                            remark #15555: Masked VLS-optimized loads (each part of the group counted separately): 0
+                            remark #15556: Unmasked VLS-optimized stores (each part of the group counted separately): 0
+                            remark #15557: Masked VLS-optimized stores (each part of the group counted separately): 0
+                            remark #15497: vector compress: 0 
+                            remark #15498: vector expand: 0 
+                            remark #15474: --- end vector loop memory reference summary ---
+                            remark #25583: Number of Array Refs Scalar Replaced In Loop: 14
+                        LOOP END
+
+                        LOOP BEGIN at gemm_serial.c (56, 13)
+                        <Remainder loop for vectorization>
+                            remark #25583: Number of Array Refs Scalar Replaced In Loop: 14
+                        LOOP END
+                    LOOP END
+
+                    LOOP BEGIN at gemm_serial.c (49, 9)
+                    <Remainder loop>
+                        remark #15553: loop was not vectorized: outer loop is not an auto-vectorization candidate.
+
+                        LOOP BEGIN at gemm_serial.c (56, 13)
+                            remark #15300: LOOP WAS VECTORIZED
+                            remark #15305: vectorization support: vector length 4
+                            remark #15475: --- begin vector loop cost summary ---
+                            remark #15476: scalar cost: 9.000000 
+                            remark #15477: vector cost: 3.187500 
+                            remark #15478: estimated potential speedup: 2.781250 
+                            remark #15309: vectorization support: normalized vectorization overhead 0.625000
+                            remark #15482: vectorized math library calls: 0 
+                            remark #15484: vector function calls: 0 
+                            remark #15485: serialized function calls: 0
+                            remark #15488: --- end vector loop cost summary ---
+                            remark #15447: --- begin vector loop memory reference summary ---
+                            remark #15450: unmasked unaligned unit stride loads: 2 
+                            remark #15451: unmasked unaligned unit stride stores: 1 
+                            remark #15456: masked unaligned unit stride loads: 0 
+                            remark #15457: masked unaligned unit stride stores: 0 
+                            remark #15458: masked indexed (or gather) loads: 0 
+                            remark #15459: masked indexed (or scatter) stores: 0 
+                            remark #15462: unmasked indexed (or gather) loads: 0 
+                            remark #15463: unmasked indexed (or scatter) stores: 0 
+                            remark #15554: Unmasked VLS-optimized loads (each part of the group counted separately): 0
+                            remark #15555: Masked VLS-optimized loads (each part of the group counted separately): 0
+                            remark #15556: Unmasked VLS-optimized stores (each part of the group counted separately): 0
+                            remark #15557: Masked VLS-optimized stores (each part of the group counted separately): 0
+                            remark #15497: vector compress: 0 
+                            remark #15498: vector expand: 0 
+                            remark #15474: --- end vector loop memory reference summary ---
+                        LOOP END
+
+                        LOOP BEGIN at gemm_serial.c (56, 13)
+                        <Remainder loop for vectorization>
+                        LOOP END
+                    LOOP END
+                LOOP END
+            LOOP END
+        LOOP END
+    LOOP END
+
+    LOOP BEGIN at gemm_serial.c (31, 9)
+    <Multiversioned v2>
+        remark #15300: LOOP WAS VECTORIZED
+        remark #15305: vectorization support: vector length 4
+        remark #15475: --- begin vector loop cost summary ---
+        remark #15476: scalar cost: 3.000000 
+        remark #15477: vector cost: 1.593750 
+        remark #15478: estimated potential speedup: 1.687500 
+        remark #15309: vectorization support: normalized vectorization overhead 1.250000
+        remark #15482: vectorized math library calls: 0 
+        remark #15484: vector function calls: 0 
+        remark #15485: serialized function calls: 0
+        remark #15488: --- end vector loop cost summary ---
+        remark #15447: --- begin vector loop memory reference summary ---
+        remark #15450: unmasked unaligned unit stride loads: 0 
+        remark #15451: unmasked unaligned unit stride stores: 1 
+        remark #15456: masked unaligned unit stride loads: 0 
+        remark #15457: masked unaligned unit stride stores: 0 
+        remark #15458: masked indexed (or gather) loads: 0 
+        remark #15459: masked indexed (or scatter) stores: 0 
+        remark #15462: unmasked indexed (or gather) loads: 0 
+        remark #15463: unmasked indexed (or scatter) stores: 0 
+        remark #15554: Unmasked VLS-optimized loads (each part of the group counted separately): 0
+        remark #15555: Masked VLS-optimized loads (each part of the group counted separately): 0
+        remark #15556: Unmasked VLS-optimized stores (each part of the group counted separately): 0
+        remark #15557: Masked VLS-optimized stores (each part of the group counted separately): 0
+        remark #15497: vector compress: 0 
+        remark #15498: vector expand: 0 
+        remark #15474: --- end vector loop memory reference summary ---
+    LOOP END
+
+    LOOP BEGIN at gemm_serial.c (31, 9)
+    <Remainder loop for vectorization>
+    LOOP END
+
+    LOOP BEGIN at gemm_serial.c (30, 5)
+        remark #15553: loop was not vectorized: outer loop is not an auto-vectorization candidate.
+
+        LOOP BEGIN at gemm_serial.c (33, 13)
+        <Distributed chunk2>
+            remark #25444: Loopnest interchanged: ( 1 2 3 ) --> ( 1 3 2 )
+            remark #15553: loop was not vectorized: outer loop is not an auto-vectorization candidate.
+
+            LOOP BEGIN at gemm_serial.c (31, 9)
+                remark #15553: loop was not vectorized: outer loop is not an auto-vectorization candidate.
+
+                LOOP BEGIN at gemm_serial.c (30, 5)
+                <Distributed chunk2>
+                    remark #25566: blocked by 64
+                    remark #15553: loop was not vectorized: outer loop is not an auto-vectorization candidate.
+
+                    LOOP BEGIN at gemm_serial.c (33, 13)
+                        remark #25566: blocked by 64
+                        remark #25540: Loop unrolled and jammed by 8
+                        remark #15553: loop was not vectorized: outer loop is not an auto-vectorization candidate.
+
+                        LOOP BEGIN at gemm_serial.c (31, 9)
+                            remark #25566: blocked by 64
+                            remark #25563: Load hoisted out of the loop
+                            remark #15300: LOOP WAS VECTORIZED
+                            remark #15305: vectorization support: vector length 4
+                            remark #15475: --- begin vector loop cost summary ---
+                            remark #15476: scalar cost: 51.000000 
+                            remark #15477: vector cost: 15.000000 
+                            remark #15478: estimated potential speedup: 3.390625 
+                            remark #15309: vectorization support: normalized vectorization overhead 0.125000
+                            remark #15482: vectorized math library calls: 0 
+                            remark #15484: vector function calls: 0 
+                            remark #15485: serialized function calls: 0
+                            remark #15488: --- end vector loop cost summary ---
+                            remark #15447: --- begin vector loop memory reference summary ---
+                            remark #15450: unmasked unaligned unit stride loads: 16 
+                            remark #15451: unmasked unaligned unit stride stores: 8 
+                            remark #15456: masked unaligned unit stride loads: 0 
+                            remark #15457: masked unaligned unit stride stores: 0 
+                            remark #15458: masked indexed (or gather) loads: 0 
+                            remark #15459: masked indexed (or scatter) stores: 0 
+                            remark #15462: unmasked indexed (or gather) loads: 0 
+                            remark #15463: unmasked indexed (or scatter) stores: 0 
+                            remark #15554: Unmasked VLS-optimized loads (each part of the group counted separately): 0
+                            remark #15555: Masked VLS-optimized loads (each part of the group counted separately): 0
+                            remark #15556: Unmasked VLS-optimized stores (each part of the group counted separately): 0
+                            remark #15557: Masked VLS-optimized stores (each part of the group counted separately): 0
+                            remark #15497: vector compress: 0 
+                            remark #15498: vector expand: 0 
+                            remark #15474: --- end vector loop memory reference summary ---
+                            remark #25583: Number of Array Refs Scalar Replaced In Loop: 14
+                        LOOP END
+
+                        LOOP BEGIN at gemm_serial.c (31, 9)
+                        <Remainder loop for vectorization>
+                            remark #25583: Number of Array Refs Scalar Replaced In Loop: 14
+                        LOOP END
+                    LOOP END
+
+                    LOOP BEGIN at gemm_serial.c (33, 13)
+                    <Remainder loop>
+                        remark #15553: loop was not vectorized: outer loop is not an auto-vectorization candidate.
+
+                        LOOP BEGIN at gemm_serial.c (31, 9)
+                            remark #15300: LOOP WAS VECTORIZED
+                            remark #15305: vectorization support: vector length 4
+                            remark #15475: --- begin vector loop cost summary ---
+                            remark #15476: scalar cost: 9.000000 
+                            remark #15477: vector cost: 3.187500 
+                            remark #15478: estimated potential speedup: 2.781250 
+                            remark #15309: vectorization support: normalized vectorization overhead 0.625000
+                            remark #15482: vectorized math library calls: 0 
+                            remark #15484: vector function calls: 0 
+                            remark #15485: serialized function calls: 0
+                            remark #15488: --- end vector loop cost summary ---
+                            remark #15447: --- begin vector loop memory reference summary ---
+                            remark #15450: unmasked unaligned unit stride loads: 2 
+                            remark #15451: unmasked unaligned unit stride stores: 1 
+                            remark #15456: masked unaligned unit stride loads: 0 
+                            remark #15457: masked unaligned unit stride stores: 0 
+                            remark #15458: masked indexed (or gather) loads: 0 
+                            remark #15459: masked indexed (or scatter) stores: 0 
+                            remark #15462: unmasked indexed (or gather) loads: 0 
+                            remark #15463: unmasked indexed (or scatter) stores: 0 
+                            remark #15554: Unmasked VLS-optimized loads (each part of the group counted separately): 0
+                            remark #15555: Masked VLS-optimized loads (each part of the group counted separately): 0
+                            remark #15556: Unmasked VLS-optimized stores (each part of the group counted separately): 0
+                            remark #15557: Masked VLS-optimized stores (each part of the group counted separately): 0
+                            remark #15497: vector compress: 0 
+                            remark #15498: vector expand: 0 
+                            remark #15474: --- end vector loop memory reference summary ---
+                        LOOP END
+
+                        LOOP BEGIN at gemm_serial.c (31, 9)
+                        <Remainder loop for vectorization>
+                        LOOP END
+                    LOOP END
+                LOOP END
+            LOOP END
+        LOOP END
+    LOOP END
+
+    LOOP BEGIN at ./../common/gemm_common.h (62, 5)
+
+        LOOP BEGIN at ./../common/gemm_common.h (63, 9)
+            remark #15522: loop was not vectorized: loop control flow is too complex. Try using canonical loop form from OpenMP specification 5.0
+        LOOP END
+    LOOP END
+LOOP END
+=================================================================
+
+---- Begin Inlining Report ----
+Option Values:
+  inline-threshold: 225
+  inlinehint-threshold: 325
+  inlinecold-threshold: 45
+  inlineoptsize-threshold: 15
+
+DEAD STATIC FUNC: atoi
+
+DEAD STATIC FUNC: dgemm_blocked
+
+DEAD STATIC FUNC: dgemm_ijk
+
+DEAD STATIC FUNC: dgemm_ikj
+
+DEAD STATIC FUNC: gemm_alloc
+
+DEAD STATIC FUNC: gemm_check
+
+DEAD STATIC FUNC: gemm_csv_header
+
+DEAD STATIC FUNC: gemm_csv_row
+
+DEAD STATIC FUNC: gemm_gflops
+
+DEAD STATIC FUNC: gemm_wtime
+
+DEAD STATIC FUNC: imin
+
+DEAD STATIC FUNC: init_matrices
+
+DEAD STATIC FUNC: kernel_name
+
+DEAD STATIC FUNC: zero_matrix
+
+COMPILE FUNC: main
+   -> INLINE: atoi gemm_serial.c (118,27) (10<=487)
+      -> EXTERN: strtol gemm_serial.c (364,16)
+   -> INLINE: atoi gemm_serial.c (120,32) (10<=487)
+      -> EXTERN: strtol gemm_serial.c (364,16)
+   -> EXTERN: fprintf gemm_serial.c (123,9)
+   -> EXTERN: strcmp gemm_serial.c (128,14)
+   -> EXTERN: strcmp gemm_serial.c (129,14)
+   -> EXTERN: strcmp gemm_serial.c (130,14)
+   -> EXTERN: fprintf gemm_serial.c (131,12)
+   -> INLINE: gemm_alloc gemm_serial.c (134,17) (125<=325)
+      -> EXTERN: posix_memalign gemm_serial.c (43,9)
+      -> EXTERN: fprintf gemm_serial.c (44,9)
+      -> EXTERN: exit gemm_serial.c (45,9)
+   -> INLINE: gemm_alloc gemm_serial.c (135,17) (125<=325)
+      -> EXTERN: posix_memalign gemm_serial.c (43,9)
+      -> EXTERN: fprintf gemm_serial.c (44,9)
+      -> EXTERN: exit gemm_serial.c (45,9)
+   -> INLINE: gemm_alloc gemm_serial.c (136,17) (-14875<=325)
+      -> EXTERN: posix_memalign gemm_serial.c (43,9)
+      -> EXTERN: fprintf gemm_serial.c (44,9)
+      -> EXTERN: exit gemm_serial.c (45,9)
+   -> INLINE: init_matrices gemm_serial.c (137,5) (-15005<=250)
+   -> EXTERN: snprintf gemm_serial.c (142,5)
+   -> INLINE: gemm_csv_header gemm_serial.c (143,5) (-14985<=487)
+      -> EXTERN: fwrite gemm_serial.c (86,5)
+   -> EXTERN: free gemm_serial.c (166,5)
+   -> EXTERN: free gemm_serial.c (166,14)
+   -> EXTERN: free gemm_serial.c (166,23)
+   -> INLINE: zero_matrix gemm_serial.c (148,9) (-15025<=375)
+      -> llvm.memset.p0.i64 gemm_serial.c (102,5)
+   -> INLINE: gemm_wtime gemm_serial.c (149,21) (45<=487)
+      -> EXTERN: clock_gettime gemm_serial.c (53,5)
+   -> INLINE: dgemm_ijk gemm_serial.c (151,29) (-14945<=250)
+   -> INLINE: dgemm_ikj gemm_serial.c (152,29) (-14950<=250)
+   -> INLINE: dgemm_blocked gemm_serial.c (153,29) (-14830<=250)
+      -> INLINE: imin gemm_serial.c (73,27) (-30<=487)
+      -> INLINE: imin gemm_serial.c (75,31) (-30<=787)
+      -> INLINE: imin gemm_serial.c (77,35) (-15030<=787)
+   -> INLINE: gemm_wtime gemm_serial.c (155,21) (-14955<=487)
+      -> EXTERN: clock_gettime gemm_serial.c (53,5)
+   -> INLINE: gemm_check gemm_serial.c (159,27) (-14890<=325)
+      -> EXTERN: fprintf gemm_serial.c (65,17)
+   -> DELETE: kernel_name gemm_serial.c (162,40)
+   -> DELETE: gemm_csv_row gemm_serial.c (162,9)
+   -> INLINE: kernel_name gemm_serial.c (162,40) (0<=250)
+   -> INLINE: gemm_csv_row gemm_serial.c (162,9) (95<=325)
+      -> INLINE: gemm_gflops gemm_serial.c (100,21) (-15005<=325)
+      -> EXTERN: fprintf gemm_serial.c (98,5)
+      -> EXTERN: fflush gemm_serial.c (103,5)
+   -> INLINE: kernel_name gemm_serial.c (162,40) (-15000<=250)
+   -> INLINE: gemm_csv_row gemm_serial.c (162,9) (-14915<=325)
+      -> INLINE: gemm_gflops gemm_serial.c (100,21) (-15005<=325)
+      -> EXTERN: fprintf gemm_serial.c (98,5)
+      -> DELETE: fflush gemm_serial.c (103,5)
+   -> llvm.experimental.noalias.scope.decl gemm_serial.c (151,29)
+   -> llvm.experimental.noalias.scope.decl gemm_serial.c (151,29)
+   -> llvm.experimental.noalias.scope.decl gemm_serial.c (151,29)
+   -> llvm.experimental.noalias.scope.decl gemm_serial.c (152,29)
+   -> llvm.experimental.noalias.scope.decl gemm_serial.c (152,29)
+   -> llvm.experimental.noalias.scope.decl gemm_serial.c (152,29)
+   -> llvm.experimental.noalias.scope.decl gemm_serial.c (153,29)
+   -> llvm.experimental.noalias.scope.decl gemm_serial.c (153,29)
+   -> llvm.experimental.noalias.scope.decl gemm_serial.c (153,29)
+   -> llvm.memset.p0.i64 gemm_serial.c (98,63)
+   -> llvm.masked.gather.v8f64.v8p0 gemm_serial.c (86,47)
+   -> llvm.vector.reduce.fadd.v8f64 gemm_serial.c (86,37)
+   -> llvm.masked.gather.v8f64.v8p0 gemm_serial.c (57,35)
+   -> llvm.vector.reduce.fadd.v8f64 gemm_serial.c (57,25)
+   -> llvm.memset.p0.i64 gemm_serial.c (36,13)
+   -> llvm.masked.gather.v8f64.v8p0 gemm_serial.c (34,45)
+   -> llvm.vector.reduce.fadd.v8f64 gemm_serial.c (34,19)
+
+---- End Inlining Report ------

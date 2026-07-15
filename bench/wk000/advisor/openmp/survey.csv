@@ -1,0 +1,23 @@
+sep=,
+
+"Intel(R) Advisor Command Line Tool
+Copyright (C) 2009-2023 Intel Corporation. All rights reserved."
+"Survey Data version=1.1.0","delimiter=,"
+
+"ID","Function Call Sites and Loops","Total Time","Self Time","Type","Why No Vectorization","Vector ISA","Compiler Estimated Gain","Average Trip Count","Min Trip Count","Max Trip Count","Call Count","Transformations","Source Location","Module"
+"4","[loop in dgemm_omp_blocked at gemm_omp.c:77]","8.664s","8.664s","Inside vectorized","","","","","","","","","gemm_omp.c:77","adv_omp"
+"5","[loop in dgemm_omp_blocked at gemm_omp.c:72]","9.991s","1.328s","Vectorized (Body)","","AVX2","","","","","","","gemm_omp.c:72","adv_omp"
+"1","[loop in first_touch_init at gemm_omp.c:32]","0.134s","0.134s","Inside vectorized","","","","","","","","","gemm_omp.c:32","adv_omp"
+"6","[loop in dgemm_omp_blocked at gemm_omp.c:71]","10.067s","0.076s","Scalar","","","","","","","","","gemm_omp.c:71","adv_omp"
+"15","[loop in __intel_avx_rep_memset]","0.012s","0.012s","Vectorized (Body)","","AVX","","","","","","","","adv_omp"
+"11","[loop in gemm_check at gemm_common.h:63]","0.010s","0.010s","Scalar","","","","","","","","","gemm_common.h:63","adv_omp"
+"2","[loop in first_touch_init at gemm_omp.c:26]","0.163s","0s","Vectorized (Body)","","AVX","","","","","","","gemm_omp.c:26","adv_omp"
+"3","[loop in main at gemm_omp.c:119]","10.097s","0s","Scalar","","","","","","","","","gemm_omp.c:119","adv_omp"
+"7","[loop in dgemm_omp_blocked at gemm_omp.c:59]","10.075s","0s","Scalar","","","","","","","","","gemm_omp.c:59","adv_omp"
+"8","[loop in dgemm_omp_blocked at gemm_omp.c:59]","10.075s","0s","Scalar","","","","","","","","","gemm_omp.c:59","adv_omp"
+"9","[loop in dgemm_omp_blocked at gemm_omp.c:59]","10.075s","0s","Scalar","","","","","","","","","gemm_omp.c:59","adv_omp"
+"10","[loop in dgemm_omp_blocked at gemm_omp.c:59]","10.075s","0s","Scalar","","","","","","","","","gemm_omp.c:59","adv_omp"
+"12","[loop in main at gemm_omp.c:126]","0.010s","0s","Scalar","","","","","","","","","gemm_omp.c:126","adv_omp"
+"13","[loop in parallel_zero at gemm_omp.c:46]","0.012s","0s","Scalar","","","","","","","","","gemm_omp.c:46","adv_omp"
+"14","[loop in parallel_zero at gemm_omp.c:42]","0.012s","0s","Scalar","","","","","","","","","gemm_omp.c:42","adv_omp"
+

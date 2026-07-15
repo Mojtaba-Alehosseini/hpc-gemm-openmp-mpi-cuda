@@ -1,0 +1,116 @@
+==> MACHINE_TAG=wk000 (outputs in bench/wk000/)
+==> step 1: environment capture
+==> step 2: sourcing /opt/intel/oneapi/setvars.sh
+==> step 3: serial
+==> icx -std=c11 -DNDEBUG -DBS=64 -I../common -Wall -Wextra -O3 -xHost -qopt-zmm-usage=high gemm_serial.c -o gemm_serial 
+==> built gemm_serial with BS=64, CC=icx
+==> blocked n=5000 trials=5
+==> blocked n=10000 trials=5
+==> blocked n=12000 trials=3
+==> blocked n=15000 trials=3
+==> ikj n=1000
+==> ikj n=2000
+==> ikj n=5000
+==> ikj n=10000
+==> ijk n=1000
+==> ijk n=2000
+==> generating vectorisation report with icx
+icx: warning: argument unused during compilation: '-qopt-report=5' [-Wunused-command-line-argument]
+==> report files:
+==> optlevel O0 (n=5000)
+==> optlevel O1 (n=5000)
+==> optlevel O2 (n=5000)
+==> optlevel O3 (n=5000)
+==> blocksize BS=32 (n=10000)
+==> blocksize BS=64 (n=10000)
+==> blocksize BS=128 (n=10000)
+==> blocksize BS=256 (n=10000)
+==> serial done -> /home/stud/S5965588/Desktop/MojiHPC/bench/wk000/serial.csv (+ optlevel, blocksize, optrpt)
+==> step 4: openmp
+==> icx -std=c11 -DNDEBUG -DBS=64 -I../common -Wall -Wextra -O3 -xHost -qopt-zmm-usage=high -qopenmp gemm_omp.c -o gemm_omp
+==> built gemm_omp (CC=icx, BS=64)
+==> n=5000 threads=1 schedule=static firsttouch=1
+==> n=5000 threads=2 schedule=static firsttouch=1
+==> n=5000 threads=4 schedule=static firsttouch=1
+==> n=5000 threads=4 schedule=static,1 firsttouch=1
+==> n=5000 threads=4 schedule=dynamic,8 firsttouch=1
+==> n=5000 threads=4 schedule=guided firsttouch=1
+==> n=5000 threads=8 schedule=static firsttouch=1
+==> n=5000 threads=8 schedule=static,1 firsttouch=1
+==> n=5000 threads=8 schedule=dynamic,8 firsttouch=1
+==> n=5000 threads=8 schedule=guided firsttouch=1
+==> n=5000 threads=16 schedule=static firsttouch=1
+==> n=5000 threads=16 schedule=static,1 firsttouch=1
+==> n=5000 threads=16 schedule=dynamic,8 firsttouch=1
+==> n=5000 threads=16 schedule=guided firsttouch=1
+==> n=5000 threads=24 schedule=static firsttouch=1
+==> n=5000 threads=24 schedule=static,1 firsttouch=1
+==> n=5000 threads=24 schedule=dynamic,8 firsttouch=1
+==> n=5000 threads=24 schedule=guided firsttouch=1
+==> n=10000 threads=1 schedule=static firsttouch=1
+==> n=10000 threads=2 schedule=static firsttouch=1
+==> n=10000 threads=4 schedule=static firsttouch=1
+==> n=10000 threads=4 schedule=static,1 firsttouch=1
+==> n=10000 threads=4 schedule=dynamic,8 firsttouch=1
+==> n=10000 threads=4 schedule=guided firsttouch=1
+==> n=10000 threads=8 schedule=static firsttouch=1
+==> n=10000 threads=8 schedule=static,1 firsttouch=1
+==> n=10000 threads=8 schedule=dynamic,8 firsttouch=1
+==> n=10000 threads=8 schedule=guided firsttouch=1
+==> n=10000 threads=16 schedule=static firsttouch=1
+==> n=10000 threads=16 schedule=static,1 firsttouch=1
+==> n=10000 threads=16 schedule=dynamic,8 firsttouch=1
+==> n=10000 threads=16 schedule=guided firsttouch=1
+==> n=10000 threads=24 schedule=static firsttouch=1
+==> n=10000 threads=24 schedule=static,1 firsttouch=1
+==> n=10000 threads=24 schedule=dynamic,8 firsttouch=1
+==> n=10000 threads=24 schedule=guided firsttouch=1
+==> n=15000 threads=1 schedule=static firsttouch=1
+==> n=15000 threads=2 schedule=static firsttouch=1
+==> n=15000 threads=4 schedule=static firsttouch=1
+==> n=15000 threads=8 schedule=static firsttouch=1
+==> n=15000 threads=16 schedule=static firsttouch=1
+==> n=15000 threads=24 schedule=static firsttouch=1
+==> n=10000 threads=1 schedule=static firsttouch=0
+==> n=10000 threads=2 schedule=static firsttouch=0
+==> n=10000 threads=4 schedule=static firsttouch=0
+==> n=10000 threads=8 schedule=static firsttouch=0
+==> n=10000 threads=16 schedule=static firsttouch=0
+==> n=10000 threads=24 schedule=static firsttouch=0
+==> openmp done -> /home/stud/S5965588/Desktop/MojiHPC/bench/wk000/openmp.csv
+==> step 5: mpi
+==> mpiicx -std=c11 -DNDEBUG -DBS=64 -I../common -Wall -Wextra -O3 -xHost -qopt-zmm-usage=high gemm_mpi.c -o gemm_mpi
+==> built gemm_mpi (CC=mpiicx, BS=64)
+==> mpirun -n 1 n=5000 trials=5
+==> mpirun -n 2 n=5000 trials=5
+==> mpirun -n 4 n=5000 trials=5
+==> mpirun -n 8 n=5000 trials=5
+==> mpirun -n 16 n=5000 trials=5
+==> mpirun -n 24 n=5000 trials=5
+==> mpirun -n 1 n=10000 trials=5
+==> mpirun -n 2 n=10000 trials=5
+==> mpirun -n 4 n=10000 trials=5
+==> mpirun -n 8 n=10000 trials=5
+==> mpirun -n 16 n=10000 trials=5
+==> mpirun -n 24 n=10000 trials=5
+==> mpirun -n 1 n=15000 trials=3
+==> mpirun -n 2 n=15000 trials=3
+==> mpirun -n 4 n=15000 trials=3
+==> mpirun -n 8 n=15000 trials=3
+==> mpirun -n 16 n=15000 trials=3
+==> mpirun -n 24 n=15000 trials=3
+==> mpi done -> /home/stud/S5965588/Desktop/MojiHPC/bench/wk000/mpi.csv
+
+==> done. Outputs for wk000:
+total 60
+drwxrwxr-x 3 S5965588 audio 4096 Jul 14 17:19 .
+drwxrwxrwx 4 S5965588 audio 4096 Jul 14 16:05 ..
+drwxrwxr-x 2 S5965588 audio 4096 Jul 14 16:05 lab_env
+-rw-rw-r-- 1 S5965588 audio  107 Jul 14 17:19 mpi_build.txt
+-rw-rw-r-- 1 S5965588 audio 9005 Jul 14 17:48 mpi.csv
+-rw-rw-r-- 1 S5965588 audio  113 Jul 14 16:38 openmp_build.txt
+-rw-rw-r-- 1 S5965588 audio 9296 Jul 14 17:19 openmp.csv
+-rw-rw-r-- 1 S5965588 audio  693 Jul 14 16:38 serial_blocksize.csv
+-rw-rw-r-- 1 S5965588 audio  121 Jul 14 16:05 serial_build.txt
+-rw-rw-r-- 1 S5965588 audio 1538 Jul 14 16:23 serial.csv
+-rw-rw-r-- 1 S5965588 audio  293 Jul 14 16:27 serial_optlevel.csv

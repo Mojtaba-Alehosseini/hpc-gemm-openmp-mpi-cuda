@@ -1,0 +1,35 @@
+9 [140191772396608] INFO perfrun.launcher <> - Launcher main begin
+9 [140191772396608] INFO perfrun.launcher <> - MessageCatalogInit finished
+9 [140191772396608] INFO perfrun.launcher <> - Launcher instance created
+9 [140191772396608] INFO perfrun.launcher <> - argc = 6; cmdline = /opt/intel/oneapi/advisor/2023.2.0/bin64/advixe-runss -dump-vdso -r /home/stud/S5965588/Desktop/MojiHPC/bench/wk000/advisor/serial/e000/hs000 --tmp-dir /tmp/advixe-tmp-S5965588 
+35 [140191772396608] INFO perfrun.launcher <> - create msngr2::ICliToolContext
+35 [140191772396608] INFO perfrun.launcher <> - create file finder object
+36 [140191620654784] INFO perfrun.launcher <> - plugin [remoteplug] was disabled because it doesn't support the given collection type.
+36 [140191620654784] INFO perfrun.launcher <> - plugin [system] was disabled because it doesn't support the given collection type.
+36 [140191620654784] INFO perfrun.vdso <> - dumping [vdso] pseudomodule
+39 [140191620654784] INFO perfrun.launcher <> - plugin [itt] was disabled because it doesn't support the given collection type.
+39 [140191620654784] INFO perfrun.launcher <> - plugin [] was disabled because it doesn't support the given collection type.
+39 [140191620654784] INFO perfrun.launcher <> - plugin [gpu] was disabled because it doesn't support the given collection type.
+39 [140191620654784] INFO perfrun.launcher <> - plugin [] was disabled because it doesn't support the given collection type.
+39 [140191620654784] INFO perfrun.launcher <> - plugin [] was disabled because it doesn't support the given collection type.
+39 [140191620654784] INFO perfrun.launcher <> - plugin [] was disabled because it doesn't support the given collection type.
+39 [140191620654784] INFO perfrun.launcher <> - plugin [mrte] was disabled because it doesn't support the given collection type.
+39 [140191620654784] INFO perfrun.launcher <> - plugin [] was disabled because it doesn't support the given collection type.
+39 [140191620654784] INFO perfrun.launcher <> - plugin [] was disabled because it doesn't support the given collection type.
+39 [140191620654784] INFO perfrun.launcher <> - plugin [] was disabled because it doesn't support the given collection type.
+39 [140191620654784] INFO perfrun.launcher <> - plugin [] was disabled because it doesn't support the given collection type.
+39 [140191620654784] INFO perfrun.launcher <> - plugin [] was disabled because it doesn't support the given collection type.
+39 [140191620654784] INFO perfrun.launcher <> - plugin [] was disabled because it doesn't support the given collection type.
+39 [140191620654784] INFO perfrun.launcher <> - plugin [] was disabled because it doesn't support the given collection type.
+39 [140191620654784] INFO perfrun.launcher <> - plugin [tpss] was disabled because it doesn't support the given collection type.
+39 [140191620654784] INFO perfrun.launcher <> - plugin [] was disabled because it doesn't support the given collection type.
+39 [140191620654784] INFO perfrun.launcher <> - plugin [] was disabled because it doesn't support the given collection type.
+39 [140191620654784] INFO perfrun.launcher <> - plugin [] was disabled because it doesn't support the given collection type.
+39 [140191620654784] INFO perfrun.launcher <> - plugin [] was disabled because it doesn't support the given collection type.
+39 [140191620654784] INFO perfrun.launcher <> - plugin [] was disabled because it doesn't support the given collection type.
+39 [140191620654784] INFO perfrun.launcher <> - plugin [] was disabled because it doesn't support the given collection type.
+39 [140191620654784] INFO perfrun.launcher <> - plugin [] was disabled because it doesn't support the given collection type.
+39 [140191620654784] INFO perfrun.launcher <> - plugin [] was disabled because it doesn't support the given collection type.
+39 [140191620654784] INFO perfrun.launcher <> - plugin [] was disabled because it doesn't support the given collection type.
+39 [140191772396608] INFO perfrun.launcher <> - Application exit code: 0
+39 [140191772396608] INFO perfrun.launcher <> - Exit code: 0

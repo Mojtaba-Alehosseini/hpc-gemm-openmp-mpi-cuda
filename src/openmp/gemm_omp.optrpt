@@ -1,0 +1,398 @@
+Global optimization report for : main
+
+LOOP BEGIN at gemm_omp.c (108, 9)
+<Multiversioned v2>
+    remark #15319: Loop was not vectorized: novector directive used
+LOOP END
+
+LOOP BEGIN at gemm_omp.c (108, 9)
+<Multiversioned v2>
+    remark #15300: LOOP WAS VECTORIZED
+    remark #15305: vectorization support: vector length 4
+    remark #15475: --- begin vector loop cost summary ---
+    remark #15476: scalar cost: 5.000000 
+    remark #15477: vector cost: 2.281250 
+    remark #15478: estimated potential speedup: 2.031250 
+    remark #15309: vectorization support: normalized vectorization overhead 0.875000
+    remark #15482: vectorized math library calls: 0 
+    remark #15484: vector function calls: 0 
+    remark #15485: serialized function calls: 0
+    remark #15488: --- end vector loop cost summary ---
+    remark #15447: --- begin vector loop memory reference summary ---
+    remark #15450: unmasked unaligned unit stride loads: 0 
+    remark #15451: unmasked unaligned unit stride stores: 3 
+    remark #15456: masked unaligned unit stride loads: 0 
+    remark #15457: masked unaligned unit stride stores: 0 
+    remark #15458: masked indexed (or gather) loads: 0 
+    remark #15459: masked indexed (or scatter) stores: 0 
+    remark #15462: unmasked indexed (or gather) loads: 0 
+    remark #15463: unmasked indexed (or scatter) stores: 0 
+    remark #15554: Unmasked VLS-optimized loads (each part of the group counted separately): 0
+    remark #15555: Masked VLS-optimized loads (each part of the group counted separately): 0
+    remark #15556: Unmasked VLS-optimized stores (each part of the group counted separately): 0
+    remark #15557: Masked VLS-optimized stores (each part of the group counted separately): 0
+    remark #15497: vector compress: 0 
+    remark #15498: vector expand: 0 
+    remark #15474: --- end vector loop memory reference summary ---
+LOOP END
+
+LOOP BEGIN at gemm_omp.c (108, 9)
+<Remainder loop for vectorization>
+LOOP END
+
+LOOP BEGIN at gemm_omp.c (108, 9)
+<Multiversioned v1>
+<Multiversioned v1>
+    remark #25228: Loop multiversioned for Data Dependence
+    remark #25408: memset generated
+    remark #25562: The loop has been multiversioned for the small trip count
+    remark #15300: LOOP WAS VECTORIZED
+    remark #15305: vectorization support: vector length 4
+    remark #15475: --- begin vector loop cost summary ---
+    remark #15476: scalar cost: 4.000000 
+    remark #15477: vector cost: 1.937500 
+    remark #15478: estimated potential speedup: 2.031250 
+    remark #15309: vectorization support: normalized vectorization overhead 1.031250
+    remark #15482: vectorized math library calls: 0 
+    remark #15484: vector function calls: 0 
+    remark #15485: serialized function calls: 0
+    remark #15488: --- end vector loop cost summary ---
+    remark #15447: --- begin vector loop memory reference summary ---
+    remark #15450: unmasked unaligned unit stride loads: 0 
+    remark #15451: unmasked unaligned unit stride stores: 2 
+    remark #15456: masked unaligned unit stride loads: 0 
+    remark #15457: masked unaligned unit stride stores: 0 
+    remark #15458: masked indexed (or gather) loads: 0 
+    remark #15459: masked indexed (or scatter) stores: 0 
+    remark #15462: unmasked indexed (or gather) loads: 0 
+    remark #15463: unmasked indexed (or scatter) stores: 0 
+    remark #15554: Unmasked VLS-optimized loads (each part of the group counted separately): 0
+    remark #15555: Masked VLS-optimized loads (each part of the group counted separately): 0
+    remark #15556: Unmasked VLS-optimized stores (each part of the group counted separately): 0
+    remark #15557: Masked VLS-optimized stores (each part of the group counted separately): 0
+    remark #15497: vector compress: 0 
+    remark #15498: vector expand: 0 
+    remark #15474: --- end vector loop memory reference summary ---
+LOOP END
+
+LOOP BEGIN at gemm_omp.c (108, 9)
+<Remainder loop for vectorization>
+LOOP END
+
+LOOP BEGIN at gemm_omp.c (119, 5)
+    remark: OpenMP: Parallel loop was outlined
+    remark: OpenMP: Parallel loop was outlined
+
+    LOOP BEGIN at ./../common/gemm_common.h (62, 5)
+
+        LOOP BEGIN at ./../common/gemm_common.h (63, 9)
+            remark #15522: loop was not vectorized: loop control flow is too complex. Try using canonical loop form from OpenMP specification 5.0
+        LOOP END
+    LOOP END
+LOOP END
+=================================================================
+
+Global optimization report for : main.extracted
+
+LOOP BEGIN at gemm_omp.c (27, 5)
+    remark: OpenMP: Outlined parallel loop
+    remark #15553: loop was not vectorized: outer loop is not an auto-vectorization candidate.
+
+    LOOP BEGIN at gemm_omp.c (30, 9)
+    <Multiversioned v2>
+        remark #15319: Loop was not vectorized: novector directive used
+
+        LOOP BEGIN at gemm_omp.c (32, 13)
+            remark #15319: Loop was not vectorized: novector directive used
+        LOOP END
+    LOOP END
+
+    LOOP BEGIN at gemm_omp.c (32, 13)
+    <Multiversioned v2>
+        remark #15300: LOOP WAS VECTORIZED
+        remark #15305: vectorization support: vector length 4
+        remark #15475: --- begin vector loop cost summary ---
+        remark #15476: scalar cost: 6.000000 
+        remark #15477: vector cost: 2.531250 
+        remark #15478: estimated potential speedup: 2.218750 
+        remark #15309: vectorization support: normalized vectorization overhead 0.781250
+        remark #15482: vectorized math library calls: 0 
+        remark #15484: vector function calls: 0 
+        remark #15485: serialized function calls: 0
+        remark #15488: --- end vector loop cost summary ---
+        remark #15447: --- begin vector loop memory reference summary ---
+        remark #15450: unmasked unaligned unit stride loads: 0 
+        remark #15451: unmasked unaligned unit stride stores: 3 
+        remark #15456: masked unaligned unit stride loads: 0 
+        remark #15457: masked unaligned unit stride stores: 0 
+        remark #15458: masked indexed (or gather) loads: 0 
+        remark #15459: masked indexed (or scatter) stores: 0 
+        remark #15462: unmasked indexed (or gather) loads: 0 
+        remark #15463: unmasked indexed (or scatter) stores: 0 
+        remark #15554: Unmasked VLS-optimized loads (each part of the group counted separately): 0
+        remark #15555: Masked VLS-optimized loads (each part of the group counted separately): 0
+        remark #15556: Unmasked VLS-optimized stores (each part of the group counted separately): 0
+        remark #15557: Masked VLS-optimized stores (each part of the group counted separately): 0
+        remark #15497: vector compress: 0 
+        remark #15498: vector expand: 0 
+        remark #15474: --- end vector loop memory reference summary ---
+    LOOP END
+
+    LOOP BEGIN at gemm_omp.c (32, 13)
+    <Remainder loop for vectorization>
+    LOOP END
+
+    LOOP BEGIN at gemm_omp.c (32, 13)
+    <Multiversioned v1>
+        remark #25567: 2 loops have been collapsed
+        remark #25408: memset generated
+        remark #25562: The loop has been multiversioned for the small trip count
+        remark #15300: LOOP WAS VECTORIZED
+        remark #15305: vectorization support: vector length 4
+        remark #15475: --- begin vector loop cost summary ---
+        remark #15476: scalar cost: 5.000000 
+        remark #15477: vector cost: 2.187500 
+        remark #15478: estimated potential speedup: 2.234375 
+        remark #15309: vectorization support: normalized vectorization overhead 0.906250
+        remark #15482: vectorized math library calls: 0 
+        remark #15484: vector function calls: 0 
+        remark #15485: serialized function calls: 0
+        remark #15488: --- end vector loop cost summary ---
+        remark #15447: --- begin vector loop memory reference summary ---
+        remark #15450: unmasked unaligned unit stride loads: 0 
+        remark #15451: unmasked unaligned unit stride stores: 2 
+        remark #15456: masked unaligned unit stride loads: 0 
+        remark #15457: masked unaligned unit stride stores: 0 
+        remark #15458: masked indexed (or gather) loads: 0 
+        remark #15459: masked indexed (or scatter) stores: 0 
+        remark #15462: unmasked indexed (or gather) loads: 0 
+        remark #15463: unmasked indexed (or scatter) stores: 0 
+        remark #15554: Unmasked VLS-optimized loads (each part of the group counted separately): 0
+        remark #15555: Masked VLS-optimized loads (each part of the group counted separately): 0
+        remark #15556: Unmasked VLS-optimized stores (each part of the group counted separately): 0
+        remark #15557: Masked VLS-optimized stores (each part of the group counted separately): 0
+        remark #15497: vector compress: 0 
+        remark #15498: vector expand: 0 
+        remark #15474: --- end vector loop memory reference summary ---
+    LOOP END
+
+    LOOP BEGIN at gemm_omp.c (32, 13)
+    <Remainder loop for vectorization>
+    LOOP END
+LOOP END
+=================================================================
+
+Global optimization report for : main.extracted.18
+
+LOOP BEGIN at gemm_omp.c (43, 5)
+    remark: OpenMP: Outlined parallel loop
+    remark #15553: loop was not vectorized: outer loop is not an auto-vectorization candidate.
+
+    LOOP BEGIN at gemm_omp.c (46, 9)
+        remark #15527: Loop was not vectorized: function call to  cannot be vectorized
+        remark #25439: Loop unrolled with remainder by 8
+    LOOP END
+
+    LOOP BEGIN at gemm_omp.c (46, 9)
+    <Remainder loop>
+    LOOP END
+LOOP END
+=================================================================
+
+Global optimization report for : main.extracted.23
+
+LOOP BEGIN at gemm_omp.c (64, 5)
+    remark #15521: Loop was not vectorized: loop control variable was not identified. Explicitly compute the iteration count before executing the loop or try using canonical loop form from OpenMP specification
+LOOP END
+
+LOOP BEGIN at gemm_omp.c (64, 5)
+
+    LOOP BEGIN at gemm_omp.c (64, 5)
+        remark #15553: loop was not vectorized: outer loop is not an auto-vectorization candidate.
+
+        LOOP BEGIN at gemm_omp.c (67, 9)
+            remark #15553: loop was not vectorized: outer loop is not an auto-vectorization candidate.
+
+            LOOP BEGIN at gemm_omp.c (69, 13)
+                remark #15553: loop was not vectorized: outer loop is not an auto-vectorization candidate.
+
+                LOOP BEGIN at gemm_omp.c (71, 17)
+                    remark #15553: loop was not vectorized: outer loop is not an auto-vectorization candidate.
+
+                    LOOP BEGIN at gemm_omp.c (72, 21)
+                        remark #15553: loop was not vectorized: outer loop is not an auto-vectorization candidate.
+
+                        LOOP BEGIN at gemm_omp.c (77, 25)
+                            remark #15300: LOOP WAS VECTORIZED
+                            remark #15305: vectorization support: vector length 4
+                            remark #15475: --- begin vector loop cost summary ---
+                            remark #15476: scalar cost: 9.000000 
+                            remark #15477: vector cost: 3.187500 
+                            remark #15478: estimated potential speedup: 2.750000 
+                            remark #15309: vectorization support: normalized vectorization overhead 0.625000
+                            remark #15482: vectorized math library calls: 0 
+                            remark #15484: vector function calls: 0 
+                            remark #15485: serialized function calls: 0
+                            remark #15488: --- end vector loop cost summary ---
+                            remark #15447: --- begin vector loop memory reference summary ---
+                            remark #15450: unmasked unaligned unit stride loads: 2 
+                            remark #15451: unmasked unaligned unit stride stores: 1 
+                            remark #15456: masked unaligned unit stride loads: 0 
+                            remark #15457: masked unaligned unit stride stores: 0 
+                            remark #15458: masked indexed (or gather) loads: 0 
+                            remark #15459: masked indexed (or scatter) stores: 0 
+                            remark #15462: unmasked indexed (or gather) loads: 0 
+                            remark #15463: unmasked indexed (or scatter) stores: 0 
+                            remark #15554: Unmasked VLS-optimized loads (each part of the group counted separately): 0
+                            remark #15555: Masked VLS-optimized loads (each part of the group counted separately): 0
+                            remark #15556: Unmasked VLS-optimized stores (each part of the group counted separately): 0
+                            remark #15557: Masked VLS-optimized stores (each part of the group counted separately): 0
+                            remark #15497: vector compress: 0 
+                            remark #15498: vector expand: 0 
+                            remark #15474: --- end vector loop memory reference summary ---
+                        LOOP END
+
+                        LOOP BEGIN at gemm_omp.c (77, 25)
+                        <Remainder loop for vectorization>
+                        LOOP END
+                    LOOP END
+                LOOP END
+            LOOP END
+        LOOP END
+    LOOP END
+LOOP END
+=================================================================
+
+---- Begin Inlining Report ----
+Option Values:
+  inline-threshold: 225
+  inlinehint-threshold: 325
+  inlinecold-threshold: 45
+  inlineoptsize-threshold: 15
+
+DEAD STATIC FUNC: atoi
+
+DEAD STATIC FUNC: dgemm_omp_blocked
+
+DEAD STATIC FUNC: first_touch_init
+
+DEAD STATIC FUNC: gemm_alloc
+
+DEAD STATIC FUNC: gemm_check
+
+DEAD STATIC FUNC: gemm_csv_header
+
+DEAD STATIC FUNC: gemm_csv_row
+
+DEAD STATIC FUNC: gemm_gflops
+
+DEAD STATIC FUNC: gemm_wtime
+
+DEAD STATIC FUNC: imin
+
+DEAD STATIC FUNC: llvm.directive.region.entry
+
+DEAD STATIC FUNC: llvm.directive.region.exit
+
+DEAD STATIC FUNC: llvm.experimental.noalias.scope.decl
+
+DEAD STATIC FUNC: parallel_zero
+
+COMPILE FUNC: main
+   -> INLINE: atoi gemm_omp.c (88,32) (10<=487)
+      -> EXTERN: strtol gemm_omp.c (364,16)
+   -> INLINE: atoi gemm_omp.c (89,32) (10<=487)
+      -> EXTERN: strtol gemm_omp.c (364,16)
+   -> EXTERN: fprintf gemm_omp.c (91,9)
+   -> EXTERN: omp_get_max_threads gemm_omp.c (95,19)
+   -> EXTERN: getenv gemm_omp.c (96,32)
+   -> EXTERN: getenv gemm_omp.c (97,34)
+   -> INLINE: atoi gemm_omp.c (98,39) (10<=487)
+      -> EXTERN: strtol gemm_omp.c (364,16)
+   -> INLINE: gemm_alloc gemm_omp.c (100,17) (125<=325)
+      -> EXTERN: posix_memalign gemm_omp.c (43,9)
+      -> EXTERN: fprintf gemm_omp.c (44,9)
+      -> EXTERN: exit gemm_omp.c (45,9)
+   -> INLINE: gemm_alloc gemm_omp.c (101,17) (125<=325)
+      -> EXTERN: posix_memalign gemm_omp.c (43,9)
+      -> EXTERN: fprintf gemm_omp.c (44,9)
+      -> EXTERN: exit gemm_omp.c (45,9)
+   -> INLINE: gemm_alloc gemm_omp.c (102,17) (-14875<=325)
+      -> EXTERN: posix_memalign gemm_omp.c (43,9)
+      -> EXTERN: fprintf gemm_omp.c (44,9)
+      -> EXTERN: exit gemm_omp.c (45,9)
+   -> INLINE: first_touch_init gemm_omp.c (105,9) (-14510<=250)
+      -> DELETE: llvm.directive.region.entry gemm_omp.c (27,5)
+      -> INLINE: imin gemm_omp.c (29,27) (-30<=487)
+      -> DELETE: llvm.directive.region.exit gemm_omp.c (27,5)
+   -> EXTERN: snprintf gemm_omp.c (113,5)
+   -> INLINE: gemm_csv_header gemm_omp.c (116,5) (-14985<=487)
+      -> EXTERN: fwrite gemm_omp.c (86,5)
+   -> EXTERN: free gemm_omp.c (133,5)
+   -> EXTERN: free gemm_omp.c (133,14)
+   -> EXTERN: free gemm_omp.c (133,23)
+   -> INLINE: parallel_zero gemm_omp.c (120,9) (-14590<=250)
+      -> DELETE: llvm.directive.region.entry gemm_omp.c (43,5)
+      -> INLINE: imin gemm_omp.c (45,27) (-30<=487)
+      -> DELETE: llvm.directive.region.exit gemm_omp.c (43,5)
+   -> INLINE: gemm_wtime gemm_omp.c (121,21) (45<=487)
+      -> EXTERN: clock_gettime gemm_omp.c (53,5)
+   -> INLINE: dgemm_omp_blocked gemm_omp.c (122,9) (-14145<=250)
+      -> DELETE: llvm.directive.region.entry gemm_omp.c (64,5)
+      -> INLINE: imin gemm_omp.c (66,27) (-30<=487)
+      -> INLINE: imin gemm_omp.c (68,31) (-30<=787)
+      -> INLINE: imin gemm_omp.c (70,35) (-15030<=787)
+      -> DELETE: llvm.directive.region.exit gemm_omp.c (64,5)
+   -> INLINE: gemm_wtime gemm_omp.c (123,21) (-14955<=487)
+      -> EXTERN: clock_gettime gemm_omp.c (53,5)
+   -> INLINE: gemm_check gemm_omp.c (126,27) (-14905<=325)
+      -> EXTERN: fprintf gemm_omp.c (65,17)
+   -> DELETE: gemm_csv_row gemm_omp.c (129,9)
+   -> INLINE: gemm_csv_row gemm_omp.c (129,9) (95<=325)
+      -> INLINE: gemm_gflops gemm_omp.c (100,21) (-15000<=325)
+      -> EXTERN: fprintf gemm_omp.c (98,5)
+      -> EXTERN: fflush gemm_omp.c (103,5)
+   -> INLINE: gemm_csv_row gemm_omp.c (129,9) (-14915<=325)
+      -> INLINE: gemm_gflops gemm_omp.c (100,21) (-15000<=325)
+      -> EXTERN: fprintf gemm_omp.c (98,5)
+      -> DELETE: fflush gemm_omp.c (103,5)
+   -> EXTERN: __kmpc_fork_call gemm_omp.c (27,5)
+   -> llvm.stacksave gemm_omp.c
+   -> EXTERN: __kmpc_fork_call gemm_omp.c (43,5)
+   -> llvm.stackrestore gemm_omp.c (51,1)
+   -> llvm.stacksave gemm_omp.c
+   -> llvm.stackrestore gemm_omp.c (54,5)
+   -> DELETE: llvm.experimental.noalias.scope.decl gemm_omp.c (122,9)
+   -> DELETE: llvm.experimental.noalias.scope.decl gemm_omp.c (122,9)
+   -> DELETE: llvm.experimental.noalias.scope.decl gemm_omp.c (122,9)
+   -> llvm.stacksave gemm_omp.c
+   -> EXTERN: __kmpc_fork_call gemm_omp.c (64,5)
+   -> llvm.stackrestore gemm_omp.c (85,1)
+   -> llvm.stacksave gemm_omp.c
+   -> llvm.stackrestore gemm_omp.c (54,5)
+
+COMPILE FUNC: main.extracted.23
+   -> EXTERN: __kmpc_dispatch_init_4 gemm_omp.c
+   -> EXTERN: __kmpc_dispatch_next_4 gemm_omp.c
+   -> EXTERN: __kmpc_dispatch_next_4 gemm_omp.c
+   -> EXTERN: __kmpc_dispatch_next_4 gemm_omp.c
+
+COMPILE FUNC: main.extracted.18
+   -> EXTERN: __kmpc_for_static_init_4 gemm_omp.c (43,5)
+   -> EXTERN: __kmpc_for_static_fini gemm_omp.c (43,5)
+   -> llvm.memset.p0.i64 gemm_omp.c (48,52)
+   -> llvm.memset.p0.i64 gemm_omp.c (48,52)
+   -> llvm.memset.p0.i64 gemm_omp.c (48,52)
+   -> llvm.memset.p0.i64 gemm_omp.c (48,52)
+   -> llvm.memset.p0.i64 gemm_omp.c (48,52)
+   -> llvm.memset.p0.i64 gemm_omp.c (48,52)
+   -> llvm.memset.p0.i64 gemm_omp.c (48,52)
+   -> llvm.memset.p0.i64 gemm_omp.c (48,52)
+   -> llvm.memset.p0.i64 gemm_omp.c (48,52)
+
+COMPILE FUNC: main.extracted
+   -> EXTERN: __kmpc_for_static_init_4 gemm_omp.c (27,5)
+   -> EXTERN: __kmpc_for_static_fini gemm_omp.c (27,5)
+   -> llvm.memset.p0.i64 gemm_omp.c (35,17)
+
+---- End Inlining Report ------

@@ -1,0 +1,10 @@
+variant,kernel,n,threads,trial,time_s,gflops,checksum_ok,notes
+serial_p100,blocked,5000,1,0,20.690995,12.083,1,"bs=64"
+serial_p100,blocked,5000,1,1,20.638140,12.113,1,"bs=64"
+serial_p100,blocked,5000,1,2,21.098564,11.849,1,"bs=64"
+serial_p100,blocked,10000,1,0,183.830484,10.880,1,"bs=64"
+serial_p100,blocked,10000,1,1,186.577164,10.719,1,"bs=64"
+serial_p100,blocked,10000,1,2,185.196166,10.799,1,"bs=64"
+serial_p100,blocked,15000,1,0,546.810820,12.344,1,"bs=64"
+serial_p100,blocked,15000,1,1,563.067225,11.988,1,"bs=64"
+serial_p100,blocked,15000,1,2,566.061092,11.925,1,"bs=64"

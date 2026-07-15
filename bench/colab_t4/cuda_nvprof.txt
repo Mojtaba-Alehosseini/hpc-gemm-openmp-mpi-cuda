@@ -1,0 +1,12 @@
+======== Warning: Skipping profiling on device 0 since profiling is not supported on devices with compute capability 7.5 and higher.
+                  Use NVIDIA Nsight Compute for GPU profiling and NVIDIA Nsight Systems for GPU tracing and CPU sampling.
+                  Refer https://developer.nvidia.com/tools-overview for more details.
+
+==16213== NVPROF is profiling process 16213, command: ./gemm_cuda 5000 tiled 32 1
+# GPU: Tesla T4  CC 7.5  SMs 40  VRAM 15.64 GB
+variant,kernel,n,threads,trial,time_s,gflops,checksum_ok,notes
+cuda,tiled,5000,32,0,1.205860,207.321,1,"block=32;t_kernel=1.2059;t_e2e=1.3403;timing=kernel"
+cuda,tiled,5000,32,0,1.340287,186.527,1,"block=32;t_kernel=1.2059;t_e2e=1.3403;timing=e2e"
+==16213== Profiling application: ./gemm_cuda 5000 tiled 32 1
+==16213== Profiling result:
+No events/metrics were profiled.

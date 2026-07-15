@@ -1,0 +1,9 @@
+==PROF== Connected to process 241 (/kaggle/working/project/src/cuda/gemm_cuda)
+==ERROR== ERR_NVGPUCTRPERM - The user does not have permission to access NVIDIA GPU Performance Counters on the target device 0. For instructions on enabling permissions and to get more information see https://developer.nvidia.com/ERR_NVGPUCTRPERM
+variant,kernel,n,threads,trial,time_s,gflops,checksum_ok,notes
+cuda,tiled,5000,32,0,1.221475,204.671,1,"block=32;t_kernel=1.2215;t_e2e=1.3660;timing=kernel"
+cuda,tiled,5000,32,0,1.365955,183.022,1,"block=32;t_kernel=1.2215;t_e2e=1.3660;timing=e2e"
+==PROF== Disconnected from process 241
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+ModuleNotFoundError: No module named 'wrapt'
+# GPU: Tesla T4  CC 7.5  SMs 40  VRAM 15.64 GB

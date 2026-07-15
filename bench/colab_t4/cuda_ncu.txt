@@ -1,0 +1,24 @@
+==PROF== Connected to process 16302 (/content/project/src/cuda/gemm_cuda)
+# GPU: Tesla T4  CC 7.5  SMs 40  VRAM 15.64 GB
+==PROF== Profiling "gemm_tiled" - 0: 0%....50%....100% - 3 passes
+variant,kernel,n,threads,trial,time_s,gflops,checksum_ok,notes
+cuda,tiled,5000,32,0,12.637972,19.782,1,"block=32;t_kernel=12.6380;t_e2e=12.7790;timing=kernel"
+cuda,tiled,5000,32,0,12.779030,19.563,1,"block=32;t_kernel=12.6380;t_e2e=12.7790;timing=e2e"
+==PROF== Disconnected from process 16302
+[16302] gemm_cuda@127.0.0.1
+  void gemm_tiled<32>(const double *, const double *, double *, int) (157, 157, 1)x(32, 32, 1), Context 1, Stream 7, Device 0, CC 7.5
+    Section: Command line profiler metrics
+    ------------------------------------------------------------- ----------- ---------------
+    Metric Name                                                   Metric Unit    Metric Value
+    ------------------------------------------------------------- ----------- ---------------
+    dram__bytes_read.sum                                                Gbyte           44.66
+    dram__bytes_write.sum                                               Mbyte          251.49
+    sm__warps_active.avg.pct_of_peak_sustained_active                       %           99.99
+    smsp__cycles_active.avg.pct_of_peak_sustained_elapsed                   %           99.91
+    smsp__sass_average_data_bytes_per_sector_mem_global_op_ld.pct           %           98.13
+    smsp__sass_average_data_bytes_per_sector_mem_global_op_st.pct           %             100
+    smsp__sass_thread_inst_executed_op_dadd_pred_on.sum                  inst               0
+    smsp__sass_thread_inst_executed_op_dfma_pred_on.sum                  inst 126,808,653,824
+    smsp__sass_thread_inst_executed_op_dmul_pred_on.sum                  inst               0
+    ------------------------------------------------------------- ----------- ---------------
+

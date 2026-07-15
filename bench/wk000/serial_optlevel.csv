@@ -1,0 +1,5 @@
+variant,kernel,n,threads,trial,time_s,gflops,checksum_ok,notes
+serial,blocked,5000,1,0,154.222817,1.621,1,"opt=O0;bs=64"
+serial,blocked,5000,1,0,64.756902,3.861,1,"opt=O1;bs=64"
+serial,blocked,5000,1,0,20.060648,12.462,1,"opt=O2;bs=64"
+serial,blocked,5000,1,0,5.499147,45.462,1,"opt=O3;bs=64"

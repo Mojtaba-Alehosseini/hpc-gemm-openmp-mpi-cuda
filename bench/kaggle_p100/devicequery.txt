@@ -1,0 +1,30 @@
+CUDA devices     : 1
+Driver version   : 13.0
+Runtime version  : 12.8
+
+Device 0: Tesla P100-PCIE-16GB
+  Compute capability        : 6.0
+  Multiprocessors (SMs)     : 56
+  FP32 cores per SM         : 64
+  FP32 cores total          : 3584
+  Warp size                 : 32
+  Max threads per block     : 1024
+  Max threads per SM        : 2048
+  Max warps per SM          : 64
+  Registers per block       : 65536
+  Shared memory per block   : 48 KB
+  Shared memory per SM      : 64 KB
+  L2 cache                  : 4096 KB
+  Global memory             : 15.89 GB
+  GPU clock (boost)         : 1328 MHz
+  Memory clock              : 715 MHz
+  Memory bus width          : 4096 bit
+  ECC enabled               : yes
+  Concurrent kernels        : yes
+  Async copy engines        : 2
+
+  Derived peaks (used by the roofline model in section 10):
+  Peak FP32                 : 9522.7 GFLOP/s
+  Peak FP64                 : 4761.3 GFLOP/s
+  Peak memory bandwidth     : 732.2 GB/s
+  Ridge point (FP64)        : 6.503 FLOP/byte

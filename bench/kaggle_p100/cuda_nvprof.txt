@@ -1,0 +1,6 @@
+==188== NVPROF is profiling process 188, command: ./gemm_cuda 5000 tiled 32 1
+# GPU: Tesla P100-PCIE-16GB  CC 6.0  SMs 56  VRAM 17.06 GB
+==188== Error: Internal profiling error 4211:27.
+======== Profiling result:
+No events/metrics were profiled.
+======== Error: CUDA profiling error.

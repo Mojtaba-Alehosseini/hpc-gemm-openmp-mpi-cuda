@@ -1,0 +1,297 @@
+7.6s 1 0.00s - Debugger warning: It seems that frozen modules are being used, which may
+7.6s 2 0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off
+7.6s 3 0.00s - to python to disable frozen modules.
+7.6s 4 0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.
+8.2s 5 0.00s - Debugger warning: It seems that frozen modules are being used, which may
+8.2s 6 0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off
+8.2s 7 0.00s - to python to disable frozen modules.
+8.2s 8 0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.
+9.5s 9 Wed Jul 15 04:24:07 2026
+9.5s 10 +-----------------------------------------------------------------------------------------+
+9.5s 11 | NVIDIA-SMI 580.159.04             Driver Version: 580.159.04     CUDA Version: 13.0     |
+9.5s 12 +-----------------------------------------+------------------------+----------------------+
+9.5s 13 | GPU  Name                 Persistence-M | Bus-Id          Disp.A | Volatile Uncorr. ECC |
+9.5s 14 | Fan  Temp   Perf          Pwr:Usage/Cap |           Memory-Usage | GPU-Util  Compute M. |
+9.5s 15 |                                         |                        |               MIG M. |
+9.5s 16 |=========================================+========================+======================|
+9.6s 17 |   0  Tesla T4                       Off |   00000000:00:04.0 Off |                    0 |
+9.6s 18 | N/A   45C    P8             10W /   70W |       0MiB /  15360MiB |      0%      Default |
+9.6s 19 |                                         |                        |                  N/A |
+9.6s 20 +-----------------------------------------+------------------------+----------------------+
+9.6s 21 |   1  Tesla T4                       Off |   00000000:00:05.0 Off |                    0 |
+9.6s 22 | N/A   47C    P8             10W /   70W |       0MiB /  15360MiB |      0%      Default |
+9.6s 23 |                                         |                        |                  N/A |
+9.6s 24 +-----------------------------------------+------------------------+----------------------+
+9.6s 25 
+9.6s 26 +-----------------------------------------------------------------------------------------+
+9.6s 27 | Processes:                                                                              |
+9.6s 28 |  GPU   GI   CI              PID   Type   Process name                        GPU Memory |
+9.6s 29 |        ID   ID                                                               Usage      |
+9.6s 30 |=========================================================================================|
+9.6s 31 |  No running processes found                                                             |
+9.6s 32 +-----------------------------------------------------------------------------------------+
+10.1s 33 nvcc: NVIDIA (R) Cuda compiler driver
+10.1s 34 Copyright (c) 2005-2025 NVIDIA Corporation
+10.1s 35 Built on Fri_Feb_21_20:23:50_PST_2025
+10.1s 36 Cuda compilation tools, release 12.8, V12.8.93
+10.1s 37 Build cuda_12.8.r12.8/compiler.35583870_0
+10.2s 38 Writing /kaggle/working/devicequery.cu
+13.0s 39 CUDA devices     : 2
+13.0s 40 Driver version   : 13.0
+13.0s 41 Runtime version  : 12.8
+13.0s 42 
+13.0s 43 Device 0: Tesla T4
+13.0s 44 Compute capability        : 7.5
+13.0s 45 Multiprocessors (SMs)     : 40
+13.0s 46 FP32 cores per SM         : 64
+13.0s 47 FP32 cores total          : 2560
+13.0s 48 Warp size                 : 32
+13.0s 49 Max threads per block     : 1024
+13.0s 50 Max threads per SM        : 1024
+13.0s 51 Max warps per SM          : 32
+13.0s 52 Registers per block       : 65536
+13.0s 53 Shared memory per block   : 48 KB
+13.0s 54 Shared memory per SM      : 64 KB
+13.0s 55 L2 cache                  : 4096 KB
+13.0s 56 Global memory             : 14.56 GB
+13.0s 57 GPU clock (boost)         : 1590 MHz
+13.0s 58 Memory clock              : 5001 MHz
+13.0s 59 Memory bus width          : 256 bit
+13.0s 60 ECC enabled               : yes
+13.0s 61 Concurrent kernels        : yes
+13.0s 62 Async copy engines        : 3
+13.0s 63 
+13.0s 64 Derived peaks (used by the roofline model in section 8):
+13.0s 65 Peak FP32                 : 8140.8 GFLOP/s
+13.0s 66 Peak FP64                 : 254.4 GFLOP/s
+13.0s 67 Peak memory bandwidth     : 320.1 GB/s
+13.0s 68 Ridge point (FP64)        : 0.795 FLOP/byte
+13.0s 69 Device 1: Tesla T4
+13.0s 70 Compute capability        : 7.5
+13.0s 71 Multiprocessors (SMs)     : 40
+13.0s 72 FP32 cores per SM         : 64
+13.0s 73 FP32 cores total          : 2560
+13.0s 74 Warp size                 : 32
+13.0s 75 Max threads per block     : 1024
+13.0s 76 Max threads per SM        : 1024
+13.0s 77 Max warps per SM          : 32
+13.0s 78 Registers per block       : 65536
+13.0s 79 Shared memory per block   : 48 KB
+13.0s 80 Shared memory per SM      : 64 KB
+13.0s 81 L2 cache                  : 4096 KB
+13.0s 82 Global memory             : 14.56 GB
+13.0s 83 GPU clock (boost)         : 1590 MHz
+13.0s 84 Memory clock              : 5001 MHz
+13.0s 85 Memory bus width          : 256 bit
+13.0s 86 ECC enabled               : yes
+13.0s 87 Concurrent kernels        : yes
+13.0s 88 Async copy engines        : 3
+13.0s 89 
+13.0s 90 Derived peaks (used by the roofline model in section 8):
+13.0s 91 Peak FP32                 : 8140.8 GFLOP/s
+13.0s 92 Peak FP64                 : 254.4 GFLOP/s
+13.0s 93 Peak memory bandwidth     : 320.1 GB/s
+13.0s 94 Ridge point (FP64)        : 0.795 FLOP/byte
+13.3s 95 project tree found at : /kaggle/input/datasets/mojtaba96/project/project
+13.3s 96 staged to            : /kaggle/working/project
+13.3s 97 /kaggle/working/project/src:
+13.3s 98 common
+13.3s 99 cuda
+13.3s 100 mpi
+13.3s 101 openmp
+13.3s 102 serial
+13.3s 103 
+13.3s 104 /kaggle/working/project/src/common:
+13.3s 105 gemm_common.h
+13.3s 106 
+13.3s 107 /kaggle/working/project/src/cuda:
+13.3s 108 gemm_cuda.cu
+13.3s 109 Makefile
+13.3s 110 
+13.3s 111 /kaggle/working/project/src/mpi:
+13.3s 112 gemm_mpi.c
+13.3s 113 gemm_mpi.optrpt
+13.3s 114 Makefile
+13.3s 115 
+13.3s 116 /kaggle/working/project/src/openmp:
+13.3s 117 gemm_omp.c
+13.3s 118 gemm_omp.optrpt
+13.3s 119 Makefile
+13.3s 120 
+13.3s 121 /kaggle/working/project/src/serial:
+13.3s 122 gemm_serial.c
+13.3s 123 gemm_serial.optrpt
+13.3s 124 gemm_serial_vec.txt
+13.3s 125 Makefile
+13.4s 126 /kaggle/working/project/src/cuda
+13.5s 127 rm -f gemm_cuda *.o
+13.5s 128 ==> nvcc -O3 -std=c++14 -arch=sm_75 --use_fast_math -Xcompiler -Wall -Wextra gemm_cuda.cu -o gemm_cuda
+14.5s 129 ==> built gemm_cuda (sm_75)
+14.9s 130 # GPU: Tesla T4  CC 7.5  SMs 40  VRAM 15.64 GB
+15.2s 131 variant,kernel,n,threads,trial,time_s,gflops,checksum_ok,notes
+15.3s 132 cuda,tiled,2000,16,0,0.152711,104.773,1,"block=16;t_kernel=0.1527;t_e2e=0.1748;timing=kernel"
+15.3s 133 cuda,tiled,2000,16,0,0.174793,91.537,1,"block=16;t_kernel=0.1527;t_e2e=0.1748;timing=e2e"
+15.5s 134 cuda,tiled,2000,16,1,0.095832,166.959,1,"block=16;t_kernel=0.0958;t_e2e=0.1174;timing=kernel"
+15.5s 135 cuda,tiled,2000,16,1,0.117425,136.257,1,"block=16;t_kernel=0.0958;t_e2e=0.1174;timing=e2e"
+15.5s 136 cuda,tiled,2000,16,2,0.065730,243.419,1,"block=16;t_kernel=0.0657;t_e2e=0.0871;timing=kernel"
+15.5s 137 cuda,tiled,2000,16,2,0.087097,183.703,1,"block=16;t_kernel=0.0657;t_e2e=0.0871;timing=e2e"
+16.0s 138 ==> ./gemm_cuda 5000 naive 16 5
+23.5s 139 ==> ./gemm_cuda 5000 tiled 8 5
+31.6s 140 ==> ./gemm_cuda 5000 tiled 16 5
+38.8s 141 ==> ./gemm_cuda 5000 tiled 32 5
+46.0s 142 ==> ./gemm_cuda 10000 naive 16 5
+102.2s 143 ==> ./gemm_cuda 10000 tiled 8 5
+172.9s 144 ==> ./gemm_cuda 10000 tiled 16 5
+227.2s 145 ==> ./gemm_cuda 10000 tiled 32 5
+277.2s 146 ==> ./gemm_cuda 15000 naive 16 5
+482.4s 147 ==> ./gemm_cuda 15000 tiled 8 5
+715.5s 148 ==> ./gemm_cuda 15000 tiled 16 5
+896.5s 149 ==> ./gemm_cuda 15000 tiled 32 5
+1057.8s 150 ==> ./gemm_cuda 20000 naive 16 5
+1621.8s 151 ==> ./gemm_cuda 20000 tiled 8 5
+2181.4s 152 ==> ./gemm_cuda 20000 tiled 16 5
+2599.1s 153 ==> ./gemm_cuda 20000 tiled 32 5
+2972.2s 154 wrote /kaggle/working/bench/cuda.csv
+2972.2s 155 variant,kernel,n,threads,trial,time_s,gflops,checksum_ok,notes
+2972.2s 156 cuda,naive,5000,16,0,1.151546,217.099,1,"block=16;t_kernel=1.1515;t_e2e=1.2844;timing=kernel"
+2972.2s 157 cuda,naive,5000,16,0,1.284377,194.647,1,"block=16;t_kernel=1.1515;t_e2e=1.2844;timing=e2e"
+2972.2s 158 cuda,naive,5000,16,1,1.154895,216.470,1,"block=16;t_kernel=1.1549;t_e2e=1.2871;timing=kernel"
+2972.2s 159 cuda,naive,5000,16,1,1.287144,194.228,1,"block=16;t_kernel=1.1549;t_e2e=1.2871;timing=e2e"
+2972.2s 160 cuda,naive,5000,16,2,1.156669,216.138,1,"block=16;t_kernel=1.1567;t_e2e=1.2896;timing=kernel"
+2972.2s 161 cuda,naive,5000,16,2,1.289564,193.864,1,"block=16;t_kernel=1.1567;t_e2e=1.2896;timing=e2e"
+2972.2s 162 cuda,naive,5000,16,3,1.160496,215.425,1,"block=16;t_kernel=1.1605;t_e2e=1.2933;timing=kernel"
+2972.3s 163 161 /kaggle/working/bench/cuda.csv
+2975.1s 164 variant,kernel,n,threads,trial,time_s,gflops,checksum_ok,notes
+2975.1s 165 cuda,tiled,5000,32,0,1.156362,216.195,1,"block=32;t_kernel=1.1564;t_e2e=1.2923;timing=kernel"
+2975.1s 166 cuda,tiled,5000,32,0,1.292304,193.453,1,"block=32;t_kernel=1.1564;t_e2e=1.2923;timing=e2e"
+2975.1s 167 ======== Warning: Skipping profiling on device 0 since profiling is not supported on devices with compute capability 7.5 and higher.
+2975.1s 168 Use NVIDIA Nsight Compute for GPU profiling and NVIDIA Nsight Systems for GPU tracing and CPU sampling.
+2975.1s 169 Refer https://developer.nvidia.com/tools-overview for more details.
+2975.1s 170 
+2975.1s 171 ======== Warning: Skipping profiling on device 1 since profiling is not supported on devices with compute capability 7.5 and higher.
+2975.1s 172 Use NVIDIA Nsight Compute for GPU profiling and NVIDIA Nsight Systems for GPU tracing and CPU sampling.
+2975.1s 173 Refer https://developer.nvidia.com/tools-overview for more details.
+2975.1s 174 
+2975.1s 175 ==188== NVPROF is profiling process 188, command: ./gemm_cuda 5000 tiled 32 1
+2975.1s 176 # GPU: Tesla T4  CC 7.5  SMs 40  VRAM 15.64 GB
+2975.1s 177 ==188== Profiling application: ./gemm_cuda 5000 tiled 32 1
+2975.1s 178 ==188== Profiling result:
+2975.1s 179 No events/metrics were profiled.
+2975.1s 180 
+2975.5s 181 NVIDIA (R) Nsight Compute Command Line Profiler
+2975.5s 182 Copyright (c) 2018-2025 NVIDIA Corporation
+2975.5s 183 Version 2025.1.1.0 (build 35528883) (public-release)
+2975.5s 184 
+2979.5s 185 ==PROF== Connected to process 241 (/kaggle/working/project/src/cuda/gemm_cuda)
+2979.5s 186 ==ERROR== ERR_NVGPUCTRPERM - The user does not have permission to access NVIDIA GPU Performance Counters on the target device 0. For instructions on enabling permissions and to get more information see https://developer.nvidia.com/ERR_NVGPUCTRPERM
+2979.5s 187 variant,kernel,n,threads,trial,time_s,gflops,checksum_ok,notes
+2979.5s 188 cuda,tiled,5000,32,0,1.221475,204.671,1,"block=32;t_kernel=1.2215;t_e2e=1.3660;timing=kernel"
+2979.5s 189 cuda,tiled,5000,32,0,1.365955,183.022,1,"block=32;t_kernel=1.2215;t_e2e=1.3660;timing=e2e"
+2979.5s 190 ==PROF== Disconnected from process 241
+2979.5s 191 Error in sitecustomize; set PYTHONVERBOSE for traceback:
+2979.5s 192 ModuleNotFoundError: No module named 'wrapt'
+2979.5s 193 # GPU: Tesla T4  CC 7.5  SMs 40  VRAM 15.64 GB
+2979.5s 194 
+2979.5s 195 
+2979.5s 196 >>> counter permissions denied by the platform; use the dmon fallback below.
+2980.6s 197 # gpu     sm    mem    enc    dec    jpg    ofa
+2980.6s 198 # Idx      %      %      %      %      %      %
+2980.6s 199 0      0      0      0      0      0      0
+2981.6s 200 0      4      0      0      0      0      0
+2982.7s 201 0    100     16      0      0      0      0
+2983.7s 202 0    100     16      0      0      0      0
+2984.7s 203 0    100     16      0      0      0      0
+2985.7s 204 0    100     16      0      0      0      0
+2986.7s 205 0    100     16      0      0      0      0
+2987.7s 206 0    100     16      0      0      0      0
+2988.7s 207 0    100     16      0      0      0      0
+2989.7s 208 0    100     15      0      0      0      0
+2990.7s 209 0    100     16      0      0      0      0
+2991.8s 210 0     39      2      0      0      0      0
+2992.8s 211 0    100     16      0      0      0      0
+2993.8s 212 0    100     15      0      0      0      0
+2994.8s 213 0    100     15      0      0      0      0
+2995.9s 214 0    100     15      0      0      0      0
+2996.9s 215 0    100     15      0      0      0      0
+2997.9s 216 0    100     15      0      0      0      0
+2998.9s 217 0    100     15      0      0      0      0
+2999.9s 218 0    100     15      0      0      0      0
+3000.9s 219 0     16      3      0      0      0      0
+3001.9s 220 0    100     15      0      0      0      0
+3002.9s 221 0    100     15      0      0      0      0
+3004.0s 222 0    100     15      0      0      0      0
+3005.0s 223 0    100     15      0      0      0      0
+3029.7s 224 background run finished, return code 0
+3030.3s 225 built /kaggle/working/serial_gcc
+3030.5s 226 CPU(s):                                  4
+3030.5s 227 Model name:                              Intel(R) Xeon(R) CPU @ 2.00GHz
+3030.5s 228 L3 cache:                                38.5 MiB (1 instance)
+3030.7s 229 ==> serial blocked n=5000 trials=3
+3095.8s 230 ==> serial blocked n=10000 trials=3
+3677.9s 231 ==> serial blocked n=15000 trials=3
+5467.4s 232 
+5467.4s 233 variant,kernel,n,threads,trial,time_s,gflops,checksum_ok,notes
+5467.4s 234 serial_kaggle,blocked,5000,1,0,21.583995,11.583,1,"bs=64"
+5467.4s 235 serial_kaggle,blocked,5000,1,1,21.503431,11.626,1,"bs=64"
+5467.4s 236 serial_kaggle,blocked,5000,1,2,21.319613,11.726,1,"bs=64"
+5467.4s 237 serial_kaggle,blocked,10000,1,0,193.206575,10.352,1,"bs=64"
+5467.4s 238 serial_kaggle,blocked,10000,1,1,193.352893,10.344,1,"bs=64"
+5467.4s 239 serial_kaggle,blocked,10000,1,2,193.197730,10.352,1,"bs=64"
+5467.4s 240 serial_kaggle,blocked,15000,1,0,601.276549,11.226,1,"bs=64"
+5467.4s 241 serial_kaggle,blocked,15000,1,1,595.555315,11.334,1,"bs=64"
+5467.4s 242 serial_kaggle,blocked,15000,1,2,587.688344,11.486,1,"bs=64"
+5467.4s 243 
+5468.6s 244 peak FP64      : 254.4 GFLOP/s
+5468.6s 245 peak bandwidth : 320.1 GB/s
+5468.6s 246 ridge point    : 0.795 FLOP/byte
+5468.6s 247 
+5468.6s 248 median kernel-only GFLOP/s
+5468.6s 249 
+5468.6s 250 n             5000   10000  15000  20000
+5468.6s 251 kernel block
+5468.6s 252 naive  16     216.1  199.2  177.1  145.1
+5468.6s 253 tiled  8      195.1  155.4  152.7  148.6
+5468.6s 254 16     228.2  205.1  200.3  201.9
+5468.6s 255 32     229.8  225.8  226.6  227.2
+5468.6s 256 
+5468.6s 257 as a percentage of peak FP64
+5468.6s 258 
+5468.6s 259 n             5000   10000  15000  20000
+5468.6s 260 kernel block
+5468.6s 261 naive  16      84.9   78.3   69.6   57.0
+5468.6s 262 tiled  8       76.7   61.1   60.0   58.4
+5468.6s 263 16      89.7   80.6   78.7   79.4
+5468.6s 264 32      90.3   88.8   89.1   89.3
+5469.8s 265 {5000: '11.2%', 10000: '5.8%', 15000: '4.0%', 20000: '3.0%'}
+5470.2s 266 kernel     : {5000: np.float64(19.8), 10000: np.float64(21.8), 15000: np.float64(20.0)}
+5470.2s 267 end-to-end : {5000: np.float64(17.6), 10000: np.float64(20.6), 15000: np.float64(19.2)}
+5470.3s 268 No DRAM counters in cuda_ncu.txt — Nsight Compute did not run on this image.
+5470.3s 269 Roofline skipped here; the Colab run supplies the counters for the report.
+5470.3s 270 env.txt                              2265 bytes
+5470.3s 271 devicequery.txt                      1924 bytes
+5470.3s 272 kaggle_cpu.txt                        178 bytes
+5470.3s 273 cuda.csv                            15272 bytes
+5470.3s 274 serial_kaggle.csv                     597 bytes
+5470.3s 275 cuda_nvprof.txt                      1175 bytes
+5470.3s 276 cuda_ncu.txt                          763 bytes
+5470.3s 277 cuda_dmon.txt                        1323 bytes
+5470.3s 278 cuda_run_during_dmon.csv             1045 bytes
+5470.3s 279 fig_cuda_gflops_vs_n.png            75286 bytes
+5470.3s 280 fig_cuda_kernel_vs_e2e.png          84542 bytes
+5470.3s 281 fig_cuda_speedup_vs_cpu.png         75347 bytes
+5470.3s 282 fig_cuda_roofline.png            MISSING
+5470.3s 283 
+5470.3s 284 12 of 13 artifacts present
+5470.3s 285 Download them from the Output tab after Save Version -> Save & Run All (Commit).
+5473.2s 286 /usr/local/lib/python3.12/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\|'
+5473.2s 287 cells[i][c] = re.sub('\\\\\|', '|', cell)
+5473.3s 288 /usr/local/lib/python3.12/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\_'
+5473.3s 289 text = re.sub(r'_', '\_', text) # Escape underscores in display text
+5474.0s 290 [NbConvertApp] Converting notebook __notebook__.ipynb to notebook
+5474.4s 291 [NbConvertApp] Writing 266862 bytes to __notebook__.ipynb
+5476.9s 292 [NbConvertApp] Converting notebook __notebook__.ipynb to html
+5477.9s 293 [NbConvertApp] Support files will be in __results___files/
+5477.9s 294 [NbConvertApp] Making directory __results___files
+5477.9s 295 [NbConvertApp] Making directory __results___files
+5477.9s 296 [NbConvertApp] Making directory __results___files
+5477.9s 297 [NbConvertApp] Writing 418241 bytes to __results__.html
