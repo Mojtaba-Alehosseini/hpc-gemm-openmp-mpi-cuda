@@ -47,6 +47,14 @@ static inline double *gemm_alloc(size_t n) {
     return (double *)p;
 }
 
+/* ---------- 0/1 switch from the environment ----------
+ * GEMM_WARMUP and GEMM_FIRSTTOUCH are read this way; unset means the default.
+ */
+static inline int gemm_env_flag(const char *name, int dflt) {
+    const char *v = getenv(name);
+    return (v && *v) ? (atoi(v) != 0) : dflt;
+}
+
 /* ---------- monotonic timer ---------- */
 static inline double gemm_wtime(void) {
     struct timespec ts;

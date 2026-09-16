@@ -22,6 +22,8 @@
  * communication-vs-compute split as key=value pairs for per-phase analysis.
  *
  * usage:  mpirun -n <p> ./gemm_mpi <n> [trials]
+ *         GEMM_WARMUP=1 (default) runs one full untimed iteration, all four
+ *         phases included, before the timed trials.
  */
 #include "../common/gemm_common.h"
 #include <mpi.h>
@@ -111,9 +113,12 @@ int main(int argc, char **argv)
 
     if (rank == 0) gemm_csv_header(stdout);
 
+    /* every rank reads the same environment, so they agree on the extra pass */
+    const int warmup = gemm_env_flag("GEMM_WARMUP", 1);
+
     int worst_ok = 1; /* rank 0: sticks at 0 if any validated trial fails */
 
-    for (int t = 0; t < trials; ++t) {
+    for (int t = warmup ? -1 : 0; t < trials; ++t) {
         /* zero C_local each trial */
         memset(C_local, 0, (size_t)local_rows * n * sizeof(double));
 
@@ -147,6 +152,8 @@ int main(int argc, char **argv)
 
         double t_total = MPI_Wtime() - t0;
 
+        if (t < 0) continue;   /* warm-up pass: not validated, not written */
+
         /* rank 0 validates and emits */
         if (rank == 0) {
             int ok = 1;
@@ -154,8 +161,8 @@ int main(int argc, char **argv)
             if (!ok) worst_ok = 0;
             char notes[160];
             snprintf(notes, sizeof(notes),
-                     "bs=%d;t_bcast=%.4f;t_scatter=%.4f;t_compute=%.4f;t_gather=%.4f",
-                     BS, t_bcast, t_scatter, t_compute, t_gather);
+                     "bs=%d;t_bcast=%.4f;t_scatter=%.4f;t_compute=%.4f;t_gather=%.4f;warmup=%d",
+                     BS, t_bcast, t_scatter, t_compute, t_gather, warmup);
             gemm_csv_row(stdout, "mpi", "blocked",
                          n, nproc, t, t_total, ok, notes);
         }

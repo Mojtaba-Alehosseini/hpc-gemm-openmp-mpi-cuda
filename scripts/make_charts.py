@@ -17,6 +17,7 @@ Aggregation policy, applied uniformly:
 Run from anywhere: paths resolve relative to this file.
 """
 import csv
+import os
 import re
 from pathlib import Path
 
@@ -28,6 +29,8 @@ import pandas as pd
 
 ROOT = Path(__file__).resolve().parent.parent
 BENCH = ROOT / "bench"
+# the CPU results directory (one per lab session); BENCH_HOST=wk005 selects another
+HOST = os.environ.get("BENCH_HOST", "wk000")
 FIGS = ROOT / "report" / "figs"
 FIGS.mkdir(parents=True, exist_ok=True)
 
@@ -65,16 +68,16 @@ def style(ax, grid_axis="both"):
 
 
 # ---------------------------------------------------------------- data
-ser = load(BENCH / "wk000" / "serial.csv")
+ser = load(BENCH / HOST / "serial.csv")
 SER = median_over_trials(ser, ["kernel", "n"])
 SER_T = median_over_trials(ser, ["kernel", "n"], col="time_s")
 BASE = SER[("blocked", 12000)]          # 46.09 GFLOP/s, n=12000, 74.98 s
 
-omp = load(BENCH / "wk000" / "openmp.csv")
+omp = load(BENCH / HOST / "openmp.csv")
 omp["schedule"] = omp["schedule"].fillna("static")
 omp["firsttouch"] = omp["firsttouch"].astype(int)
 
-mpi = load(BENCH / "wk000" / "mpi.csv")
+mpi = load(BENCH / HOST / "mpi.csv")
 for c in ("t_bcast", "t_scatter", "t_compute", "t_gather"):
     mpi[c] = mpi[c].astype(float)
 mpi["t_comm"] = mpi.t_bcast + mpi.t_scatter + mpi.t_gather
@@ -132,7 +135,7 @@ style(ax)
 save(fig, "fig02_serial_gflops_vs_n.png")
 
 # ------------------------------------------------- fig03: optimisation level
-opt = load(BENCH / "wk000" / "serial_optlevel.csv")
+opt = load(BENCH / HOST / "serial_optlevel.csv")
 fig, ax = plt.subplots(figsize=(7, 5))
 levels = opt["opt"].tolist()
 vals = opt["gflops"].tolist()
@@ -150,7 +153,7 @@ style(ax, "y")
 save(fig, "fig03_serial_optlevel.png")
 
 # ------------------------------------------------- fig04: blocking factor
-bs = load(BENCH / "wk000" / "serial_blocksize.csv")
+bs = load(BENCH / HOST / "serial_blocksize.csv")
 bsm = median_over_trials(bs.assign(bs=bs["bs"].astype(int)), ["bs"]).sort_index()
 fig, ax = plt.subplots(figsize=(7, 5))
 labels = [f"BS={b}" for b in bsm.index]
@@ -165,7 +168,7 @@ save(fig, "fig04_serial_blocksize.png")
 
 # ------------------------------------------------- fig06: Advisor survey
 rows = []
-with open(BENCH / "wk000" / "advisor" / "serial" / "survey.csv",
+with open(BENCH / HOST / "advisor" / "serial" / "survey.csv",
           encoding="utf-8", errors="replace") as f:
     for r in csv.reader(f):
         if len(r) > 6 and r[0].isdigit() and r[3].endswith("s"):

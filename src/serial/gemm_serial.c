@@ -14,6 +14,8 @@
  *           its 48 KiB L1d).
  *
  * Usage:  ./gemm_serial <n> [ijk|ikj|blocked] [trials]
+ *         GEMM_WARMUP=1 (default) runs the kernel once untimed before the
+ *         trials, so trial 0 does not pay for page faults and clock ramp-up.
  * Output: one CSV row per trial (schema in ../common/gemm_common.h).
  */
 #include "../common/gemm_common.h"
@@ -139,13 +141,14 @@ int main(int argc, char **argv) {
 
     /* ----- CSV header on stdout; the sweep scripts strip it with `tail -n +2`
      *       before appending, so only one header survives per CSV file. ----- */
+    const int warmup = gemm_env_flag("GEMM_WARMUP", 1);
     char notes[64];
-    snprintf(notes, sizeof(notes), "bs=%d", BS);
+    snprintf(notes, sizeof(notes), "bs=%d;warmup=%d", BS, warmup);
     gemm_csv_header(stdout);
 
-    /* ----- timed trials ----- */
+    /* ----- one untimed pass, then the timed trials ----- */
     int worst_ok = 1;
-    for (int t = 0; t < trials; ++t) {
+    for (int t = warmup ? -1 : 0; t < trials; ++t) {
         zero_matrix(C, n);
         double t0 = gemm_wtime();
         switch (kid) {
@@ -154,6 +157,7 @@ int main(int argc, char **argv) {
             case K_BLOCKED: dgemm_blocked(A, B, C, n); break;
         }
         double dt = gemm_wtime() - t0;
+        if (t < 0) continue;   /* warm-up: not validated, not written */
 
         /* validate once, on trial 0; scanning every trial would distort timing */
         int ok = 1;

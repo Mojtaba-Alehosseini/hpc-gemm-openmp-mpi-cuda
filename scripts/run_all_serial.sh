@@ -34,8 +34,12 @@ CC=$(command -v icx >/dev/null 2>&1 && echo icx || echo gcc)
 # those. Override the whole list with SERIAL_BLOCKED_SIZES if needed.
 BLOCKED_SIZES=${SERIAL_BLOCKED_SIZES:-"5000 10000 12000 15000"}
 IKJ_SIZES=${SERIAL_IKJ_SIZES:-"1000 2000 5000 10000"}
+# ijk stops at 2000 in the first run; 10000 is the size that leaves the L3 and
+# says whether the compiler's interchange keeps up there (section 3.2 asked).
+IJK_SIZES=${SERIAL_IJK_SIZES:-"1000 2000 10000"}
 
-# Repeat cheap runs more often; the report keeps the fastest (best) trial.
+# Repeat cheap runs more often; the report takes the median over trials. Every
+# run also does one untimed warm-up pass first (GEMM_WARMUP, default on).
 trials_for() { local n=$1; if [ "$n" -le 10000 ]; then echo 5; else echo 3; fi; }
 
 # Build the tuned baseline.
@@ -55,8 +59,9 @@ for n in $IKJ_SIZES; do
   echo "==> ikj n=$n"
   $PIN ./gemm_serial "$n" ikj 3 | tail -n +2 >> "$OUT/serial.csv"
 done
-# ijk is the deliberately bad order; a couple of small sizes document its cost.
-for n in 1000 2000; do
+# ijk is the deliberately bad order; small sizes document its cost, 10000 checks
+# that the compiler-interchanged binary holds up out of cache.
+for n in $IJK_SIZES; do
   echo "==> ijk n=$n"
   $PIN ./gemm_serial "$n" ijk 1 | tail -n +2 >> "$OUT/serial.csv"
 done
@@ -67,10 +72,14 @@ cp -f gemm_serial.optrpt "$OUT/" 2>/dev/null || true
 cp -f opt.txt "$OUT/serial_gcc_vec.txt" 2>/dev/null || true
 
 # 3. optimisation-level sweep: same kernel and size at -O0..-O3, to quantify what
-#    the optimiser and -xHost vectorisation actually buy.
+#    the optimiser and -xHost vectorisation actually buy. One run per level and
+#    no warm-up: -O0 alone takes over two minutes, and the table is about orders
+#    of magnitude. At -O0 the ijk and ikj orders also run once at a small size,
+#    the one place where no compiler interchange hides the loop-order effect.
 if [ "${SERIAL_OPT_SWEEP:-1}" = 1 ]; then
   echo "variant,kernel,n,threads,trial,time_s,gflops,checksum_ok,notes" > "$OUT/serial_optlevel.csv"
   optn=${SERIAL_OPT_N:-5000}
+  ordn=${SERIAL_O0_ORDER_N:-2000}
   for lvl in O0 O1 O2 O3; do
     # -O3 also turns on the host vectorisation flags; the lower levels stay plain.
     if [ "$lvl" = O3 ]; then
@@ -80,7 +89,13 @@ if [ "${SERIAL_OPT_SWEEP:-1}" = 1 ]; then
     fi
     echo "==> optlevel $lvl (n=$optn)"
     $CC -std=c11 -DNDEBUG -DBS="$BS" -I../common $flags gemm_serial.c -o /tmp/gs_$lvl
-    $PIN /tmp/gs_$lvl "$optn" blocked 1 | tail -n +2 | sed "s/\"bs=/\"opt=$lvl;bs=/" >> "$OUT/serial_optlevel.csv"
+    GEMM_WARMUP=0 $PIN /tmp/gs_$lvl "$optn" blocked 1 | tail -n +2 | sed "s/\"bs=/\"opt=$lvl;bs=/" >> "$OUT/serial_optlevel.csv"
+    if [ "$lvl" = O0 ]; then
+      for k in ijk ikj; do
+        echo "==> optlevel O0 loop order $k (n=$ordn)"
+        GEMM_WARMUP=0 $PIN /tmp/gs_O0 "$ordn" "$k" 1 | tail -n +2 | sed "s/\"bs=/\"opt=O0;bs=/" >> "$OUT/serial_optlevel.csv"
+      done
+    fi
   done
 fi
 

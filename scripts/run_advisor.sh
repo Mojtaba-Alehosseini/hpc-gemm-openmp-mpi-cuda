@@ -21,6 +21,9 @@ mkdir -p "$OUT"
 ADV_N=${ADV_N:-5000}            # problem size Advisor profiles
 ADV_THREADS=${ADV_THREADS:-8}   # performance-core count for the OpenMP run
 CC=${CC:-icx}
+# one multiplication per profiled run, so the survey self-times stay comparable
+# with the first collection (the binaries otherwise add an untimed warm-up pass)
+export GEMM_WARMUP=0
 
 # The CLI is called "advisor" in recent oneAPI and "advixe-cl" in older ones;
 # the option names are the same, only the dash style differs.

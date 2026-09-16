@@ -19,16 +19,19 @@ CSV="$OUT/openmp.csv"
 BS=${BS:-64}
 
 # Thread counts. 1-8 are the physical performance cores; 16 and 24 add the
-# hyperthreads and efficiency cores, which is where scaling usually flattens.
+# efficiency cores and then the second hardware threads of the P-cores, which
+# is where scaling usually flattens (section 4.1 has the place list).
 THREADS=${THREADS:-"1 2 4 8 16 24"}
 
 # Schedules to compare. dynamic uses a chunk of 8 rather than 1 because chunk 1
 # hits a known Intel OpenMP runtime assertion at high thread counts.
 SCHEDULES=${SCHEDULES:-"static static,1 dynamic,8 guided"}
 
-# Full thread x schedule study at these sizes; larger sizes below only take the
-# best schedule to keep the run to the point.
+# Full thread x schedule study at these sizes. MID_SIZES take static and guided
+# only, at every thread count, so a headline exists at a size that clears the
+# brief's 60 s sequential floor. LARGE_SIZES take static only.
 SCALE_SIZES=${SCALE_SIZES:-"5000 10000"}
+MID_SIZES=${MID_SIZES:-"12000"}
 LARGE_SIZES=${LARGE_SIZES:-"15000"}
 
 make -s clean
@@ -56,8 +59,16 @@ for n in $SCALE_SIZES; do
   done
 done
 
-# Large size: best schedule only, plus a single-thread point so a speed-up
-# value exists at this size.
+# Mid size: static and guided at every thread count, two trials.
+for n in $MID_SIZES; do
+  for p in $THREADS; do
+    if [ "$p" -le 2 ]; then set_of="static"; else set_of="static guided"; fi
+    for s in $set_of; do run_one "$n" "$p" "$s" 2 1; done
+  done
+done
+
+# Large size: static only, plus a single-thread point so a speed-up value
+# exists at this size (one trial there; it runs for minutes).
 for n in $LARGE_SIZES; do
   for p in $THREADS; do
     [ "$p" -eq 1 ] && run_one "$n" 1 static 1 1 || run_one "$n" "$p" static 2 1
@@ -67,5 +78,21 @@ done
 # NUMA contrast: rerun with first-touch OFF at one size, so the report can show
 # the placement effect (a no-op on a single-NUMA box, a win on multi-socket).
 for p in $THREADS; do run_one "${N_NUMA:-10000}" "$p" static 2 0; done
+
+# Block size under threads: BS was chosen on the serial binary (section 3.3)
+# and reused here. Now that the OpenMP build compiles the same nest as the
+# serial one, this checks that the choice still holds with 8 threads busy.
+if [ "${OMP_BS_SWEEP:-1}" = 1 ]; then
+  BSCSV="$OUT/openmp_blocksize.csv"
+  echo "variant,kernel,n,threads,trial,time_s,gflops,checksum_ok,notes" > "$BSCSV"
+  bsn=${OMP_BS_N:-10000}
+  for b in 32 64 128; do
+    echo "==> openmp blocksize BS=$b (n=$bsn, 8 threads, static)"
+    make -s clean; make -s BS="$b" >/dev/null
+    OMP_NUM_THREADS=8 OMP_SCHEDULE=static OMP_PROC_BIND=close OMP_PLACES=cores \
+      ./gemm_omp "$bsn" 3 | tail -n +2 >> "$BSCSV" || echo "   !! BS=$b failed" >&2
+  done
+  make -s clean; make -s BS="$BS" >/dev/null   # restore the chosen block size
+fi
 
 echo "==> openmp done -> $CSV"
