@@ -8,7 +8,7 @@ different platforms) and a Tesla P100.
 
 MSc High Performance Computing project, DIBRIS, University of Genoa.
 
-**[Read the full report (PDF, 37 pp)](report/report.pdf)**. Every number in it is traceable
+**[Read the full report (PDF, 38 pp)](report/report.pdf)**. Every number in it is traceable
 to a file committed under [`bench/`](bench).
 
 ## Headline results
@@ -53,7 +53,8 @@ to 330 GFLOP/s, level with OpenMP.
 **The Tesla T4 loses to the CPU, and the P100 explains why.** At a common n=10000,
 kernel-only, OpenMP reaches 399.6 GFLOP/s and pinned MPI 329.8 against the T4's 230.4. This
 is not a bad GPU implementation: the T4 kernel runs at 91% of what the card can physically
-do in double precision. Turing simply runs FP64 at 1:32. Same source file on a P100 (FP64
+do in double precision, and `cublasDgemm` on the same card reaches 99% (252 GFLOP/s), so the
+hand-written kernel is within 8% of the library. Turing simply runs FP64 at 1:32. Same source file on a P100 (FP64
 at 1:2) reaches 27.4x instead of 5.03x. The GPU was never the problem, the precision was.
 
 The P100 run was set up as a registered experiment: five predictions were written to
@@ -85,7 +86,7 @@ src/
   serial/     three loop orders + cache-blocked kernel, with icx optimisation reports (*.optrpt)
   openmp/     same blocked kernel in its own function, parallel over the block row-loop
   mpi/        bcast B, scatter row blocks of A, gather C
-  cuda/       naive + templated shared-memory tiled kernels, and a device query
+  cuda/       naive + templated shared-memory tiled kernels, a cuBLAS reference, and a device query
   common/     timing, CSV emission, validation
 scripts/      run_all.sh and the phase scripts run_all_{serial,omp,mpi}.sh, run_kernelfix.sh
               (four builds of the OpenMP kernel), run_weak.sh, run_advisor.sh, pinwrap.sh
@@ -95,7 +96,7 @@ bench/
               Advisor exports, lscpu/lstopo probe, the July OpenMP run
   wk000_sep/  September session: OpenMP sweeps, MPI at 10000/12000 with the rank map,
               the pinned MPI sweep, weak scaling, the four OpenMP builds, Advisor exports
-  colab_t4/   Colab T4 sweep, ncu counters, nvprof failure, host baseline
+  colab_t4/   Colab T4 sweep, ncu counters, nvprof failure, host baseline, cuBLAS reference
   kaggle_t4/  Kaggle T4 reproduction
   kaggle_p100/ Kaggle P100 sweep + registered predictions
 notebooks/    the three CUDA notebooks, outputs intact

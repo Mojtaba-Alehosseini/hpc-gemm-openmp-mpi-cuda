@@ -112,6 +112,15 @@ for plat in PEAK:
     g["xfer"] = (g.te - g.tk) / g.te * 100
     CUDA[plat] = g
 
+# cuBLAS reference on the two T4 platforms (September; kernel-only medians)
+CUBLAS = {}
+for plat in ("colab_t4", "kaggle_t4"):
+    f = BENCH / plat / "cublas.csv"
+    if f.exists():
+        c = load(f)
+        c = c[c.timing == "kernel"]
+        CUBLAS[plat] = c.groupby(["kernel", "n"])["gflops"].median()
+
 # Advisor ceilings, verbatim from bench/wk000/advisor/serial/roofline.html.
 ADV = dict(fma=63.767, vadd=31.902, sadd=7.976,
            l1=381.97, l2=164.21, l3=40.556, dram=19.045)
@@ -373,7 +382,11 @@ for ax, plat, title in ((ax1, "colab_t4", "Tesla T4 (CC 7.5), FP64 1:32"),
     for cfg, lab, col, mk in cfgs:
         s = t.loc[cfg]["gk"].sort_index()
         ax.plot(s.index, s.values, marker=mk, color=col, label=lab)
-    ax.axhline(PEAK[plat], color="black", ls="--", lw=1.2)
+    if plat in CUBLAS:
+        s_ = CUBLAS[plat].loc["cublas-fp64"].sort_index()
+        ax.plot(s_.index, s_.values, marker="x", ls="--", color="black", lw=1.2,
+                label="cuBLAS Dgemm (library)")
+    ax.axhline(PEAK[plat], color="black", ls=":", lw=1.2)
     ax.text(20000, PEAK[plat] * 1.02, f"FP64 peak {PEAK[plat]:.0f}",
             ha="right", va="bottom", fontsize=9)
     ax.set_ylim(0, PEAK[plat] * 1.12)
