@@ -6,13 +6,13 @@
 # A, so peak memory grows with the rank count. On a single node the largest size
 # is therefore capped to a rank count that fits RAM (see ranks_for).
 #
-# Two things the first run did not record. Intel MPI's rank-to-CPU map is now
-# captured for every run (I_MPI_DEBUG=4, written to mpi_rankmap.txt instead of
-# stdout so the CSV stays clean), because section 5.2 could only say the
-# 16-rank collapse was "consistent with" ranks landing on E-cores. And a second,
-# pinned sweep (MPI_PINNED=1, one rank per physical core in lstopo order, so
-# ranks 0-7 sit on the P-cores) goes to mpi_pinned.csv, the MPI counterpart of
-# the OMP_PLACES=cores binding the OpenMP runs always had.
+# Placement. Intel MPI's rank-to-CPU map is recorded for every run
+# (I_MPI_DEBUG=4; it goes to mpi_rankmap.txt, not into the CSV). On the lab's
+# i9-12900K Intel MPI 2021.10 does not pin at all, with or without I_MPI_PIN,
+# so the default sweep is placed by the Linux scheduler. A second sweep pins
+# one rank per physical core with taskset through pinwrap.sh, P-cores first,
+# the same order OMP_PLACES=cores gives the OpenMP threads; it goes to
+# mpi_pinned.csv.
 
 set -uo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
@@ -25,7 +25,7 @@ mkdir -p "$OUT"
 CSV="$OUT/mpi.csv"
 BS=${BS:-64}
 
-SIZES=${SIZES:-"5000 10000 15000"}
+SIZES=${SIZES:-5000 10000 12000 15000}
 
 # Rank set per size. Smaller sizes sweep up to all logical cores; a very large
 # size is capped because B is replicated on every rank. Override with RANKS=...
@@ -36,6 +36,11 @@ ranks_for() {
 }
 trials_for() { local n=$1; if [ "$n" -le 10000 ]; then echo 5; else echo 3; fi; }
 
+# Logical CPUs in pinning order: the 8 P-cores (one hyperthread each), then the
+# 8 E-cores. From lstopo on wk000 (bench/wk000/lab_env/probe.log).
+CORE_ORDER=${CORE_ORDER:-0 2 4 6 8 10 12 14 16 17 18 19 20 21 22 23}
+pin_list() { echo $CORE_ORDER | tr ' ' '\n' | head -n "$1" | paste -sd, -; }
+
 make -s clean || true
 if ! make -s BS="$BS"; then
   echo "!! MPI build failed, skipping this phase" >&2
@@ -43,38 +48,42 @@ if ! make -s BS="$BS"; then
 fi
 make -s show > "$OUT/mpi_build.txt"
 
-echo "variant,kernel,n,threads,trial,time_s,gflops,checksum_ok,notes" > "$CSV"
+HDR="variant,kernel,n,threads,trial,time_s,gflops,checksum_ok,notes"
+echo "$HDR" > "$CSV"
 
-# OpenMPI needs --oversubscribe to place more ranks than cores; Intel MPI/MPICH
-# reject that flag and oversubscribe by default, so pick the right one.
-if [ -n "${MPIRUN_FLAGS:-}" ]; then
-  :
-elif mpirun --version 2>&1 | grep -qiE 'open[ -]?mpi'; then
-  MPIRUN_FLAGS="--oversubscribe"
-else
-  MPIRUN_FLAGS=""
-fi
+# OpenMPI needs --oversubscribe to place more ranks than cores; Intel MPI and
+# MPICH reject that flag and oversubscribe by default.
+if [ -n "${MPIRUN_FLAGS:-}" ]; then :
+elif mpirun --version 2>&1 | grep -qiE 'open[ -]?mpi'; then MPIRUN_FLAGS="--oversubscribe"
+else MPIRUN_FLAGS=""; fi
 
 MAP="$OUT/mpi_rankmap.txt"
 : > "$MAP"
+TMP_OUT=/tmp/mpi_out.$$; TMP_ERR=/tmp/mpi_err.$$; TMP_PIN=/tmp/mpi_pin.$$
+trap 'rm -f "$TMP_OUT" "$TMP_ERR" "$TMP_PIN"' EXIT
 
-# one measured configuration -> CSV rows, plus the rank map when Intel MPI
-# provides one. Extra env goes in front of mpirun (Intel MPI forwards it).
-run_one() { # csv n ranks trials tag [env...]
+# run_one CSV N RANKS TRIALS TAG [launcher words...]
+#   Only the CSV rows (lines starting with "mpi,") go to the CSV; Intel MPI
+#   prints its startup and rank map on stdout, and those lines go to the map
+#   file. TAG is prefixed to the notes column; launcher words sit between
+#   mpirun's options and the binary (the pin wrapper).
+run_one() {
   local csv=$1 n=$2 p=$3 t=$4 tag=$5; shift 5
-  echo "==> mpirun -n $p n=$n trials=$t $tag"
-  rm -f /tmp/mpi_dbg.$$
+  echo "==> mpirun -n $p n=$n trials=$t ${tag:-default placement}"
+  rm -f "$TMP_PIN"
   # shellcheck disable=SC2086
-  if env "$@" I_MPI_DEBUG=4 I_MPI_DEBUG_OUTPUT=/tmp/mpi_dbg.$$ \
-       mpirun -n "$p" $MPIRUN_FLAGS ./gemm_mpi "$n" "$t" >/tmp/mpi_out.$$ 2>/tmp/mpi_err.$$; then
-    if [ -n "$tag" ]; then tail -n +2 /tmp/mpi_out.$$ | sed "s/\"bs=/\"$tag;bs=/" >> "$csv"
-    else tail -n +2 /tmp/mpi_out.$$ >> "$csv"; fi
-    if [ -s /tmp/mpi_dbg.$$ ]; then
-      { echo "== n=$n ranks=$p $tag"; grep -E 'Rank +Pid|^\[0\] MPI startup\(\): +[0-9]+ +[0-9]+|I_MPI_PIN|Pin cpu' /tmp/mpi_dbg.$$; echo; } >> "$MAP"
-    fi
+  if I_MPI_DEBUG=4 PIN_LOG="$TMP_PIN" mpirun -n "$p" $MPIRUN_FLAGS "$@" ./gemm_mpi "$n" "$t" >"$TMP_OUT" 2>"$TMP_ERR"; then
+    if [ -n "$tag" ]; then grep '^mpi,' "$TMP_OUT" | sed "s/\"bs=/\"$tag;bs=/" >> "$csv"
+    else grep '^mpi,' "$TMP_OUT" >> "$csv"; fi
+    {
+      echo "== n=$n ranks=$p ${tag:-default placement}"
+      grep -h -E 'Pin cpu|^\[0\] MPI startup\(\): +[0-9]+ +[0-9]+ ' "$TMP_OUT" "$TMP_ERR" 2>/dev/null
+      [ -s "$TMP_PIN" ] && { echo "taskset masks:"; sort -V "$TMP_PIN"; }
+      echo
+    } >> "$MAP"
   else
     echo "   !! mpirun -n $p (n=$n) failed, skipping" >&2
-    sed 's/^/      /' /tmp/mpi_err.$$ >&2 || true
+    sed 's/^/      /' "$TMP_ERR" >&2 || true
   fi
 }
 
@@ -85,17 +94,16 @@ for n in $SIZES; do
   done
 done
 
-# Pinned contrast: one rank per physical core, so 8 ranks are the 8 P-cores and
-# ranks 9-16 the E-cores, the same placement the OpenMP sweep has.
+# Pinned sweep: one rank per physical core.
 if [ "${MPI_PINNED:-1}" = 1 ]; then
   PCSV="$OUT/mpi_pinned.csv"
-  echo "variant,kernel,n,threads,trial,time_s,gflops,checksum_ok,notes" > "$PCSV"
+  echo "$HDR" > "$PCSV"
   for n in ${PIN_SIZES:-10000}; do
-    for p in ${PIN_RANKS:-"4 8 16"}; do
-      run_one "$PCSV" "$n" "$p" 3 "pin=core" I_MPI_PIN=1 I_MPI_PIN_DOMAIN=core
+    for p in ${PIN_RANKS:-4 8 16}; do
+      PIN_CPUS="$(pin_list "$p")" I_MPI_PIN=0 \
+        run_one "$PCSV" "$n" "$p" 3 "pin=core" bash "$ROOT/scripts/pinwrap.sh"
     done
   done
 fi
-rm -f /tmp/mpi_out.$$ /tmp/mpi_err.$$ /tmp/mpi_dbg.$$
 
 echo "==> mpi done -> $CSV (rank maps in $MAP)"

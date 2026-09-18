@@ -1,0 +1,3 @@
+CC      = icx
+CFLAGS  = -std=c11 -DNDEBUG -DBS=64 -I../common -Wall -Wextra -O3 -xHost -qopt-zmm-usage=high
+BS      = 64

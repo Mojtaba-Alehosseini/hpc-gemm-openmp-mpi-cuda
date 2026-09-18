@@ -21,8 +21,13 @@ Desktop.ini
 .DS_Store
 ~$*
 *.tmp
-.claude/
 .vscode/
 .idea/
 __pycache__/
 *.pyc
+
+# Intel Advisor raw collections (only roofline.html and survey.csv are kept)
+bench/*/advisor/*/e0*/
+bench/*/advisor/*/rank.*/
+bench/*/advisor/*/*.advixeproj
+bench/*/advisor/*/annotations.advidb2

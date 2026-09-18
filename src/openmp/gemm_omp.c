@@ -5,23 +5,21 @@
  * (ii). Each thread owns whole rows of C, so there is no reduction, no atomic
  * and no false sharing on C.
  *
- * The work for one block row lives in its own function, tile_rows(), and the
- * parallel loop only calls it. That split is the point of this file. The first
- * version put the whole loop nest under the pragma; icx outlined the nest into
- * the OpenMP runtime's dispatch loop and dropped unroll-and-jam and scalar
- * replacement for it (remarks #25540 and #25583 are missing from that build's
- * optimisation report), so one OpenMP thread ran at 24.6 GFLOP/s where the
- * serial kernel runs at 46. The MPI kernel, which was always a function with
- * restrict arguments, kept both transformations and matched the serial rate.
- * Compiled as a separate function the nest is a plain perfect loop nest again,
- * whatever schedule the pragma uses at run time. noinline keeps the compiler
- * from folding it back into the outlined region.
+ * The work for one block row is in its own function, tile_rows(), and the
+ * parallel loop only calls it. With the whole nest directly under the pragma
+ * and schedule(runtime), icx outlines the nest and drops unroll-and-jam and
+ * scalar replacement for it (remarks #25540 and #25583 are missing from that
+ * build's optimisation report). Measured on the lab machine (n=5000, one
+ * thread; scripts/run_kernelfix.sh) that form gives 40.8 GFLOP/s, the same
+ * nest with schedule(static) 45.1, this function form 43.7 with either
+ * schedule, and the serial kernel 45.5. The function form is the default
+ * because it keeps the runtime schedule for the schedule sweep and stays
+ * within 4% of the serial kernel. noinline stops the compiler folding it
+ * back into the outlined region.
  *
- * Two compile-time switches rebuild the earlier forms, for the comparison in
- * scripts/run_kernelfix.sh:
- *   -DGEMM_OMP_INLINE   loop nest directly under the pragma (the first version)
- *   -DGEMM_OMP_STATIC   schedule(static) fixed at compile time instead of
- *                       schedule(runtime)
+ * Two compile-time switches rebuild the other forms for that comparison:
+ *   -DGEMM_OMP_INLINE   loop nest directly under the pragma
+ *   -DGEMM_OMP_STATIC   schedule(static) fixed at compile time
  * The CSV kernel column names the form: blocked (default), blocked-inline,
  * blocked-static, blocked-inline-static.
  *
@@ -29,11 +27,9 @@
  *   OMP_SCHEDULE      schedule kind for the runtime clause ("static,1",
  *                     "dynamic,8", "guided", ...)
  *   GEMM_FIRSTTOUCH   1 (default): A, B, C initialised in parallel with the
- *                     same row split as the kernel. A no-op on a single NUMA
- *                     node; matters on multi-socket machines.
- *   GEMM_WARMUP       1 (default): one untimed full multiplication before the
- *                     timed trials, so trial 0 does not carry page faults and
- *                     clock ramp-up.
+ *                     same row split as the kernel. A no-op on one NUMA node.
+ *   GEMM_WARMUP       1 (default): one untimed multiplication before the
+ *                     timed trials.
  *
  * Output: CSV (see common/gemm_common.h). variant="openmp".
  */
@@ -85,9 +81,8 @@ static void parallel_zero(double *C, int n) {
 }
 
 #ifndef GEMM_OMP_INLINE
-/* One block row of C (rows i0..i1-1), the full kk/jj tile sweep. This is the
- * serial blocked kernel with the outer ii loop taken out; the pragma below
- * hands each call to a thread. Kept out of line on purpose, see the header. */
+/* One block row of C (rows i0..i1-1), the full kk/jj tile sweep: the serial
+ * blocked kernel with the outer ii loop taken out. See the header. */
 __attribute__((noinline))
 static void tile_rows(const double * __restrict__ A,
                       const double * __restrict__ B,
@@ -126,7 +121,7 @@ static void dgemm_omp_blocked(const double * __restrict__ A,
                               int n)
 {
 #ifdef GEMM_OMP_INLINE
-    /* the first version: whole nest under the pragma */
+    /* whole nest under the pragma */
 #ifdef GEMM_OMP_STATIC
     #pragma omp parallel for schedule(static)
 #else

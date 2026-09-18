@@ -1,0 +1,6 @@
+icx      /opt/intel/oneapi/compiler/2023.2.1/linux/bin/icx
+icc      /opt/intel/oneapi/compiler/2023.2.1/linux/bin/intel64/icc
+gcc      /usr/bin/gcc
+mpiicx   /opt/intel/oneapi/mpi/2021.10.0//bin/mpiicx
+mpiicc   /opt/intel/oneapi/mpi/2021.10.0//bin/mpiicc
+mpicc    /opt/intel/oneapi/mpi/2021.10.0//bin/mpicc

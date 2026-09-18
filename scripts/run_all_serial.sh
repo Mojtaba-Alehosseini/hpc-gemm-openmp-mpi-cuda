@@ -34,8 +34,8 @@ CC=$(command -v icx >/dev/null 2>&1 && echo icx || echo gcc)
 # those. Override the whole list with SERIAL_BLOCKED_SIZES if needed.
 BLOCKED_SIZES=${SERIAL_BLOCKED_SIZES:-"5000 10000 12000 15000"}
 IKJ_SIZES=${SERIAL_IKJ_SIZES:-"1000 2000 5000 10000"}
-# ijk stops at 2000 in the first run; 10000 is the size that leaves the L3 and
-# says whether the compiler's interchange keeps up there (section 3.2 asked).
+# ijk at 10000 is the size that leaves the L3 and shows whether the
+# compiler's loop interchange keeps up there (section 3.2).
 IJK_SIZES=${SERIAL_IJK_SIZES:-"1000 2000 10000"}
 
 # Repeat cheap runs more often; the report takes the median over trials. Every

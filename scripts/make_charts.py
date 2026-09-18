@@ -1,6 +1,11 @@
 #!/usr/bin/env python3
 """Regenerate every chart in report/figs/ from the CSVs under bench/.
 
+Two lab sessions feed the CPU figures: bench/wk000 (July: serial kernels,
+optimisation level, block size, Advisor survey, MPI at n=15000) and
+bench/wk000_sep (September: OpenMP, MPI at n=10000 and 12000, the pinned MPI
+sweep, weak scaling, the four OpenMP kernel builds).
+
 (One report figure is not drawn here: the section 3.4 roofline is a browser
 screenshot of bench/wk000/advisor/serial/roofline.html, committed as
 report/figs/fig05_advisor_roofline_screenshot.png.)
@@ -29,8 +34,8 @@ import pandas as pd
 
 ROOT = Path(__file__).resolve().parent.parent
 BENCH = ROOT / "bench"
-# the CPU results directory (one per lab session); BENCH_HOST=wk005 selects another
-HOST = os.environ.get("BENCH_HOST", "wk000")
+JUL = BENCH / os.environ.get("BENCH_JUL", "wk000")       # July session
+SEP = BENCH / os.environ.get("BENCH_SEP", "wk000_sep")   # September sessions
 FIGS = ROOT / "report" / "figs"
 FIGS.mkdir(parents=True, exist_ok=True)
 
@@ -68,19 +73,28 @@ def style(ax, grid_axis="both"):
 
 
 # ---------------------------------------------------------------- data
-ser = load(BENCH / HOST / "serial.csv")
+ser = load(JUL / "serial.csv")
 SER = median_over_trials(ser, ["kernel", "n"])
 SER_T = median_over_trials(ser, ["kernel", "n"], col="time_s")
 BASE = SER[("blocked", 12000)]          # 46.09 GFLOP/s, n=12000, 74.98 s
 
-omp = load(BENCH / HOST / "openmp.csv")
+omp = load(SEP / "openmp.csv")
 omp["schedule"] = omp["schedule"].fillna("static")
 omp["firsttouch"] = omp["firsttouch"].astype(int)
 
-mpi = load(BENCH / HOST / "mpi.csv")
-for c in ("t_bcast", "t_scatter", "t_compute", "t_gather"):
-    mpi[c] = mpi[c].astype(float)
-mpi["t_comm"] = mpi.t_bcast + mpi.t_scatter + mpi.t_gather
+
+def load_mpi(path):
+    m = load(path)
+    for c in ("t_bcast", "t_scatter", "t_compute", "t_gather"):
+        m[c] = m[c].astype(float)
+    m["t_comm"] = m.t_bcast + m.t_scatter + m.t_gather
+    return m
+
+
+mpi_jul = load_mpi(JUL / "mpi.csv")                 # 5000, 10000, 15000
+mpi_12k = load_mpi(SEP / "mpi_12000.csv")           # 12000, all rank counts
+mpi_10k = load_mpi(SEP / "mpi.csv")                 # 10000, ranks 1 8 16
+mpi_pin = load_mpi(SEP / "mpi_pinned.csv")          # 10000, ranks 4 8 16, pinned
 
 PEAK = {"colab_t4": 254.4, "kaggle_t4": 254.4, "kaggle_p100": 4761.3}
 CUDA = {}
@@ -135,7 +149,7 @@ style(ax)
 save(fig, "fig02_serial_gflops_vs_n.png")
 
 # ------------------------------------------------- fig03: optimisation level
-opt = load(BENCH / HOST / "serial_optlevel.csv")
+opt = load(JUL / "serial_optlevel.csv")
 fig, ax = plt.subplots(figsize=(7, 5))
 levels = opt["opt"].tolist()
 vals = opt["gflops"].tolist()
@@ -153,7 +167,7 @@ style(ax, "y")
 save(fig, "fig03_serial_optlevel.png")
 
 # ------------------------------------------------- fig04: blocking factor
-bs = load(BENCH / HOST / "serial_blocksize.csv")
+bs = load(JUL / "serial_blocksize.csv")
 bsm = median_over_trials(bs.assign(bs=bs["bs"].astype(int)), ["bs"]).sort_index()
 fig, ax = plt.subplots(figsize=(7, 5))
 labels = [f"BS={b}" for b in bsm.index]
@@ -168,7 +182,7 @@ save(fig, "fig04_serial_blocksize.png")
 
 # ------------------------------------------------- fig06: Advisor survey
 rows = []
-with open(BENCH / HOST / "advisor" / "serial" / "survey.csv",
+with open(JUL / "advisor" / "serial" / "survey.csv",
           encoding="utf-8", errors="replace") as f:
     for r in csv.reader(f):
         if len(r) > 6 and r[0].isdigit() and r[3].endswith("s"):
@@ -195,13 +209,15 @@ save(fig, "fig06_advisor_survey_serial.png")
 series = []
 for n_, lab, col, mk, ls in ((5000, "static, n=5000", C["blue"], "o", "-"),
                              (10000, "static, n=10000", C["orange"], "s", "-"),
-                             (15000, "static, n=15000", C["green"], "^", "-")):
+                             (12000, "static, n=12000", C["green"], "^", "-")):
     d = omp[(omp.n == n_) & (omp.schedule == "static") & (omp.firsttouch == 1)]
     series.append((median_over_trials(d, ["threads"]).sort_index(),
                    lab, col, mk, ls))
-d = omp[(omp.n == 10000) & (omp.schedule == "guided") & (omp.firsttouch == 1)]
-series.append((median_over_trials(d, ["threads"]).sort_index(),
-               "guided, n=10000", "crimson", "D", "--"))
+d = omp[(omp.n == 12000) & (omp.schedule == "guided") & (omp.firsttouch == 1)]
+g12 = median_over_trials(d, ["threads"]).sort_index()
+g12.loc[1] = series[2][0].loc[1]      # one thread: the schedule clause is idle
+g12.loc[2] = series[2][0].loc[2]
+series.append((g12.sort_index(), "guided, n=12000", "crimson", "D", "--"))
 
 fig, ax = plt.subplots(figsize=(7.5, 5))
 for s, lab, col, mk, ls in series:
@@ -246,37 +262,24 @@ ax.legend()
 style(ax, "y")
 save(fig, "fig09_openmp_schedule.png")
 
-# ------------------------------------------------- fig10: first touch
-d = omp[(omp.n == 10000) & (omp.schedule == "static")]
-pv = d.groupby(["firsttouch", "threads"])["gflops"].median()
-thr = [1, 2, 4, 8, 16, 24]
-fig, ax = plt.subplots(figsize=(7.5, 5))
-w = 0.38
-ax.bar(np.arange(len(thr)) - w / 2, [pv[(1, t)] for t in thr], width=w * 0.94,
-       color=C["blue"], label="first touch on")
-ax.bar(np.arange(len(thr)) + w / 2, [pv[(0, t)] for t in thr], width=w * 0.94,
-       color=C["orange"], label="first touch off")
-ax.set_xticks(range(len(thr)), thr)
-ax.set_xlabel("threads")
-ax.set_ylabel("GFLOP/s")
-ax.set_title("First-touch initialisation, n=10000, static schedule")
-ax.legend()
-style(ax, "y")
-save(fig, "fig10_openmp_firsttouch.png")
-
 # -------------------------- fig11: MPI speed-up + efficiency (two panels)
 fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(12, 5))
-for n_, col, mk in ((5000, C["blue"], "o"), (10000, C["orange"], "s"),
-                    (15000, C["green"], "^")):
-    d = mpi[mpi.n == n_]
-    s = median_over_trials(d, ["threads"]).sort_index()
-    ax1.plot(s.index, s.values / BASE, marker=mk, color=col, label=f"n={n_}")
-    ax2.plot(s.index, s.values / BASE / s.index * 100, marker=mk, color=col,
-             label=f"n={n_}")
+mpi_series = (
+    (median_over_trials(mpi_12k, ["threads"]).sort_index(),
+     "n=12000, default placement", C["orange"], "s", "-"),
+    (median_over_trials(mpi_jul[mpi_jul.n == 15000], ["threads"]).sort_index(),
+     "n=15000, default placement (July)", C["green"], "^", "-"),
+    (median_over_trials(mpi_pin, ["threads"]).sort_index(),
+     "n=10000, one rank per core (taskset)", C["red"], "D", "--"),
+)
+for s_, lab, col, mk, ls in mpi_series:
+    ax1.plot(s_.index, s_.values / BASE, marker=mk, ls=ls, color=col, label=lab)
+    ax2.plot(s_.index, s_.values / BASE / s_.index * 100, marker=mk, ls=ls,
+             color=col, label=lab)
 for ax in (ax1, ax2):
     ax.axvline(8, color="gray", ls=":", lw=1.5)
     ax.set_xlabel("ranks")
-    ax.legend()
+    ax.legend(fontsize=9)
     style(ax)
 ax1.text(8.3, 1.15, "8 P-cores", rotation=90, color="gray", fontsize=9)
 ax1.set_ylabel("speed-up over best sequential")
@@ -286,9 +289,8 @@ ax2.set_title("MPI efficiency")
 save(fig, "fig11_mpi_speedup_efficiency.png")
 
 # ------------------------------------------------- fig12: MPI phases
-d = mpi[mpi.n == 10000]
-g = d.groupby("threads").agg(tot=("time_s", "median"), comm=("t_comm", "median"),
-                             comp=("t_compute", "median")).sort_index()
+g = mpi_12k.groupby("threads").agg(tot=("time_s", "median"), comm=("t_comm", "median"),
+                                   comp=("t_compute", "median")).sort_index()
 fig, ax = plt.subplots(figsize=(7.5, 5))
 x = np.arange(len(g))
 ax.bar(x, g.comp, color=C["blue"], label="compute", log=True)
@@ -300,10 +302,64 @@ for i, (p_, r) in enumerate(g.iterrows()):
 ax.set_xticks(x, g.index)
 ax.set_xlabel("ranks")
 ax.set_ylabel("time (s)")
-ax.set_title("MPI phase breakdown, n=10000")
+ax.set_title("MPI phase breakdown, n=12000, default placement")
 ax.legend()
 style(ax, "y")
 save(fig, "fig12_mpi_phases.png")
+
+# ------------------------------- fig17: weak scaling (fixed work per worker)
+weak_o = load(SEP / "weak_omp.csv")
+weak_m = load(SEP / "weak_mpi.csv")
+fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(12, 5))
+wseries = []
+for d, sched, lab, col, mk in ((weak_o, "guided", "OpenMP, guided", "crimson", "D"),
+                               (weak_o, "static", "OpenMP, static", C["blue"], "o"),
+                               (weak_m, None, "MPI, default placement", C["green"], "^")):
+    dd = d if sched is None else d[d.schedule == sched]
+    t = dd.groupby(["threads", "n"])["time_s"].median().reset_index().sort_values("threads")
+    wseries.append((t, lab, col, mk))
+    ax1.plot(t.threads, t.time_s, marker=mk, color=col, label=lab)
+    ax2.plot(t.threads, t.time_s.iloc[0] / t.time_s * 100, marker=mk, color=col, label=lab)
+t = wseries[0][0]
+ax1.axhline(t.time_s.iloc[0], color="gray", ls=":", lw=1.2)
+ax1.text(1.05, t.time_s.iloc[0] * 1.04, "ideal: flat", color="gray", fontsize=9)
+ticks = [f"{p_}\nn={n_}" for p_, n_ in zip(t.threads, t.n)]
+for ax in (ax1, ax2):
+    ax.set_xscale("log", base=2)
+    ax.set_xticks(list(t.threads), ticks, fontsize=9)
+    ax.axvline(8, color="gray", ls=":", lw=1.5)
+    ax.set_xlabel("workers p, with n = 5000 * p^(1/3) so 2n^3/p is fixed")
+    ax.legend(fontsize=9)
+    style(ax)
+ax1.set_ylabel("time (s)")
+ax1.set_title("Weak scaling: time at fixed work per worker")
+ax2.set_ylabel("weak-scaling efficiency T(1)/T(p) (%)")
+ax2.set_title("Weak-scaling efficiency")
+save(fig, "fig17_weak_scaling.png")
+
+# ------------------------- fig18: the four builds of the OpenMP kernel
+kf = load(SEP / "openmp_kernelfix.csv")
+kf["form"] = np.where(kf.variant == "serial", "serial kernel", kf.kernel)
+order = ["blocked-inline", "blocked-inline-static", "blocked", "blocked-static", "serial kernel"]
+labels = ["inline\nruntime", "inline\nstatic", "function\nruntime\n(default)", "function\nstatic",
+          "serial\nkernel"]
+km = kf.groupby(["form", "threads"])["gflops"].median()
+fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(12, 5))
+for ax, thr_, title in ((ax1, 1, "one thread, pinned to core 0"), (ax2, 8, "8 threads, the P-cores")):
+    vals = [km.get((f, thr_), np.nan) for f in order]
+    cols = ["#a8c8e4", "#a8c8e4", "#1c4e70", "#a8c8e4", "#7f7f7f"]
+    ax.bar(range(len(order)), vals, color=cols)
+    for x, v in zip(range(len(order)), vals):
+        if not np.isnan(v):
+            ax.text(x, v * 1.01, f"{v:.1f}", ha="center", va="bottom", fontsize=10)
+    ax.set_xticks(range(len(order)), labels, fontsize=9)
+    ax.set_ylabel("GFLOP/s")
+    ax.set_title(f"Four builds of gemm_omp.c, n=5000: {title}", fontsize=11)
+    style(ax, "y")
+ax2.set_xticks(range(4), labels[:4], fontsize=9)
+fig.text(0.5, -0.02, "inline = loop nest directly under the pragma; function = nest in its own "
+         "noinline function; runtime/static = schedule clause", ha="center", fontsize=9, color="dimgray")
+save(fig, "fig18_openmp_kernel_builds.png")
 
 # ------------------------------------------------- fig13: CUDA block sweep
 fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(12, 5))
@@ -379,21 +435,23 @@ ax.set_axisbelow(True)
 save(fig, "fig15_cuda_roofline_t4_vs_p100.png")
 
 # ------------------------------------------------- fig16: cross-paradigm
-omp_best = omp[(omp.n == 10000) & (omp.schedule == "guided") &
+omp_best = omp[(omp.n == 12000) & (omp.schedule == "guided") &
                (omp.threads == 16) & (omp.firsttouch == 1)]["gflops"].median()
-mpi_best = mpi[(mpi.n == 15000) & (mpi.threads == 8)]["gflops"].median()
+mpi_best = mpi_12k[mpi_12k.threads == 8]["gflops"].median()
+mpi_pinned = mpi_pin[mpi_pin.threads == 8]["gflops"].median()
 t4 = CUDA["colab_t4"]
 p100 = CUDA["kaggle_p100"]
 entries = [
     ("serial\n1 core\nn=12000", BASE, "#7f7f7f"),
-    ("OpenMP\n16 thr guided\nn=10000", omp_best, "#1c4e70"),
-    ("MPI\n8 ranks\nn=15000", mpi_best, "#3d7ab5"),
+    ("OpenMP\n16 thr guided\nn=12000", omp_best, "#1c4e70"),
+    ("MPI\n8 ranks\nn=12000", mpi_best, "#3d7ab5"),
+    ("MPI\n8 ranks pinned\nn=10000", mpi_pinned, "#7fb2de"),
     ("CUDA T4\nkernel\nn=20000", t4.loc[("tiled", 32, 20000), "gk"], "#5a9e4b"),
     ("CUDA T4\nend-to-end\nn=20000", t4.loc[("tiled", 32, 20000), "ge"], "#a5d296"),
     ("CUDA P100\nkernel\nn=20000", p100.loc[("tiled", 16, 20000), "gk"], "#c00000"),
     ("CUDA P100\nend-to-end\nn=20000", p100.loc[("tiled", 16, 20000), "ge"], "#f77f7f"),
 ]
-fig, ax = plt.subplots(figsize=(9.5, 5.8))
+fig, ax = plt.subplots(figsize=(10.5, 5.8))
 xs = range(len(entries))
 ax.bar(xs, [e[1] for e in entries], color=[e[2] for e in entries])
 for x, (_, v, _c) in zip(xs, entries):

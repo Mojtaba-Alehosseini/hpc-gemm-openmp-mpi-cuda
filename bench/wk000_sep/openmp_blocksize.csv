@@ -1,0 +1,10 @@
+variant,kernel,n,threads,trial,time_s,gflops,checksum_ok,notes
+openmp,blocked,10000,8,0,6.278749,318.535,1,"bs=32;schedule=static;firsttouch=1;warmup=1"
+openmp,blocked,10000,8,1,6.402051,312.400,1,"bs=32;schedule=static;firsttouch=1;warmup=1"
+openmp,blocked,10000,8,2,6.276895,318.629,1,"bs=32;schedule=static;firsttouch=1;warmup=1"
+openmp,blocked,10000,8,0,5.902234,338.855,1,"bs=64;schedule=static;firsttouch=1;warmup=1"
+openmp,blocked,10000,8,1,5.910550,338.378,1,"bs=64;schedule=static;firsttouch=1;warmup=1"
+openmp,blocked,10000,8,2,5.916082,338.062,1,"bs=64;schedule=static;firsttouch=1;warmup=1"
+openmp,blocked,10000,8,0,8.628219,231.798,1,"bs=128;schedule=static;firsttouch=1;warmup=1"
+openmp,blocked,10000,8,1,8.290998,241.225,1,"bs=128;schedule=static;firsttouch=1;warmup=1"
+openmp,blocked,10000,8,2,8.629510,231.763,1,"bs=128;schedule=static;firsttouch=1;warmup=1"

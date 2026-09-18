@@ -1,0 +1,19 @@
+run_all.sh Fri 18 Sep 15:13:37 UTC 2026 host=wk000.educ.dibris.local quick=0 gap=1
+[15:13:37 +0 min] step 1: environment capture
+[15:13:39 +0 min] step 2: compilers already on PATH (/opt/intel/oneapi/compiler/2023.2.1/linux/bin/icx)
+[15:13:39 +0 min] load before start: load average: 0.04, 0.27, 0.24
+[15:13:39 +0 min] step 3: serial
+[15:18:41 +5 min] step 4: openmp kernel variants
+[15:20:50 +7 min] step 5: openmp
+[15:47:21 +33 min] step 6: mpi
+[15:54:21 +40 min] step 7: weak scaling
+[16:02:30 +48 min] step 8: advisor
+[16:03:30 +49 min] done
+run_lab3.sh Fri 18 Sep 16:39:13 UTC 2026 host=wk000.educ.dibris.local tag=wk000
+compilers: icx=/opt/intel/oneapi/compiler/2023.2.1/linux/bin/icx mpiicx=/opt/intel/oneapi/mpi/2021.10.0//bin/mpiicx mpirun=/opt/intel/oneapi/mpi/2021.10.0//bin/mpirun
+[16:39:13 +0 min] build  (load average: 0.14, 0.09, 0.70)
+[16:39:14 +0 min] A: mpi strong scaling  (load average: 0.14, 0.09, 0.70)
+[16:51:37 +12 min] B: weak scaling  (load average: 20.43, 9.44, 4.23)
+[17:00:19 +21 min] C: mpi pinned  (load average: 14.03, 9.73, 6.12)
+[17:02:19 +23 min] D: openmp recheck  (load average: 12.42, 9.84, 6.55)
+[17:03:02 +23 min] done  (load average: 6.68, 8.66, 6.31)

@@ -1,0 +1,4 @@
+variant,kernel,n,threads,trial,time_s,gflops,checksum_ok,notes
+serial,blocked,12000,1,0,75.077161,46.033,1,"bs=64;warmup=1"
+serial,blocked,12000,1,1,75.105085,46.016,1,"bs=64;warmup=1"
+serial,blocked,12000,1,2,75.094404,46.022,1,"bs=64;warmup=1"

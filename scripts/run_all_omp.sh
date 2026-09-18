@@ -82,8 +82,8 @@ if [ "${OMP_NUMA:-1}" = 1 ]; then
 fi
 
 # Block size under threads: BS was chosen on the serial binary (section 3.3)
-# and reused here. Now that the OpenMP build compiles the same nest as the
-# serial one, this checks that the choice still holds with 8 threads busy.
+# and reused here; this checks that the choice still holds with 8 threads
+# busy.
 if [ "${OMP_BS_SWEEP:-1}" = 1 ]; then
   BSCSV="$OUT/openmp_blocksize.csv"
   echo "variant,kernel,n,threads,trial,time_s,gflops,checksum_ok,notes" > "$BSCSV"

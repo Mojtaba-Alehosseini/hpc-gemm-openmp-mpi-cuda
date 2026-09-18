@@ -1,0 +1,18 @@
+sep=,
+
+"Intel(R) Advisor Command Line Tool
+Copyright (C) 2009-2023 Intel Corporation. All rights reserved."
+"Survey Data version=1.1.0","delimiter=,"
+
+"ID","Function Call Sites and Loops","Total Time","Self Time","Type","Why No Vectorization","Vector ISA","Compiler Estimated Gain","Average Trip Count","Min Trip Count","Max Trip Count","Call Count","Transformations","Source Location","Module"
+"3","[loop in dgemm_blocked at gemm_serial.c:88]","5.172s","5.172s","Vectorized (Body)","","AVX2","","","","","","","gemm_serial.c:88","adv_serial"
+"1","[loop in init_matrices at gemm_serial.c:101]","0.048s","0.048s","Vectorized (Body)","","AVX","","","","","","","gemm_serial.c:101","adv_serial"
+"4","[loop in main at gemm_serial.c:157]","5.476s","0.028s","Scalar","","","","","","","","","gemm_serial.c:157","adv_serial"
+"9","[loop in gemm_check at gemm_common.h:71]","0.020s","0.020s","Scalar","","","","","","","","","gemm_common.h:71","adv_serial"
+"2","[loop in main at gemm_serial.c:151]","5.520s","0s","Scalar","","","","","","","","","gemm_serial.c:151","adv_serial"
+"5","[loop in main at gemm_serial.c:157]","5.488s","0s","Scalar","","","","","","","","","gemm_serial.c:157","adv_serial"
+"6","[loop in main at gemm_serial.c:157]","5.488s","0s","Scalar","","","","","","","","","gemm_serial.c:157","adv_serial"
+"7","[loop in main at gemm_serial.c:157]","5.488s","0s","Scalar","","","","","","","","","gemm_serial.c:157","adv_serial"
+"8","[loop in main at gemm_serial.c:157]","5.488s","0s","Scalar","","","","","","","","","gemm_serial.c:157","adv_serial"
+"10","[loop in main at gemm_serial.c:164]","0.020s","0s","Scalar","","","","","","","","","gemm_serial.c:164","adv_serial"
+

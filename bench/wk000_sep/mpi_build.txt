@@ -1,0 +1,1 @@
+CC=mpiicx BS=64 CFLAGS=-std=c11 -DNDEBUG -DBS=64 -I../common -Wall -Wextra -O3 -xHost -qopt-zmm-usage=high

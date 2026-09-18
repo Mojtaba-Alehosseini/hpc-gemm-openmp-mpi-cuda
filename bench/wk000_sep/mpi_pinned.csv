@@ -1,0 +1,10 @@
+variant,kernel,n,threads,trial,time_s,gflops,checksum_ok,notes
+mpi,blocked,10000,4,0,11.245143,177.855,1,"pin=core;bs=64;t_bcast=0.0643;t_scatter=0.0457;t_compute=11.0993;t_gather=0.0360;warmup=1"
+mpi,blocked,10000,4,1,11.263924,177.558,1,"pin=core;bs=64;t_bcast=0.0642;t_scatter=0.0456;t_compute=11.1184;t_gather=0.0357;warmup=1"
+mpi,blocked,10000,4,2,11.250470,177.770,1,"pin=core;bs=64;t_bcast=0.0644;t_scatter=0.0456;t_compute=11.1033;t_gather=0.0372;warmup=1"
+mpi,blocked,10000,8,0,6.064627,329.781,1,"pin=core;bs=64;t_bcast=0.1197;t_scatter=0.1651;t_compute=5.7214;t_gather=0.0584;warmup=1"
+mpi,blocked,10000,8,1,6.058104,330.136,1,"pin=core;bs=64;t_bcast=0.1220;t_scatter=0.1644;t_compute=5.7133;t_gather=0.0584;warmup=1"
+mpi,blocked,10000,8,2,6.081510,328.866,1,"pin=core;bs=64;t_bcast=0.1203;t_scatter=0.1652;t_compute=5.7434;t_gather=0.0525;warmup=1"
+mpi,blocked,10000,16,0,11.720870,170.636,1,"pin=core;bs=64;t_bcast=0.2114;t_scatter=0.2158;t_compute=4.4751;t_gather=6.8185;warmup=1"
+mpi,blocked,10000,16,1,11.716902,170.694,1,"pin=core;bs=64;t_bcast=0.2113;t_scatter=0.2159;t_compute=4.4494;t_gather=6.8403;warmup=1"
+mpi,blocked,10000,16,2,11.716594,170.698,1,"pin=core;bs=64;t_bcast=0.2116;t_scatter=0.2158;t_compute=4.4477;t_gather=6.8415;warmup=1"
