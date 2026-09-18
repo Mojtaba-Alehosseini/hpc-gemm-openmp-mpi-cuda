@@ -77,7 +77,9 @@ done
 
 # NUMA contrast: rerun with first-touch OFF at one size, so the report can show
 # the placement effect (a no-op on a single-NUMA box, a win on multi-socket).
-for p in $THREADS; do run_one "${N_NUMA:-10000}" "$p" static 2 0; done
+if [ "${OMP_NUMA:-1}" = 1 ]; then
+  for p in $THREADS; do run_one "${N_NUMA:-10000}" "$p" static 2 0; done
+fi
 
 # Block size under threads: BS was chosen on the serial binary (section 3.3)
 # and reused here. Now that the OpenMP build compiles the same nest as the

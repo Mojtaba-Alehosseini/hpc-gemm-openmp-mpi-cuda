@@ -9,7 +9,15 @@
 #   bash scripts/run_all.sh            # everything, about 2.5 h
 #   QUICK=1 bash scripts/run_all.sh    # about 1.5 h: serial at two sizes only
 #                                      # (no sub-studies), MPI at n=10000 only
+#   GAP=1 bash scripts/run_all.sh      # about 1 h: what the OpenMP fix needs.
+#                                      # serial baseline at n=12000, kernel
+#                                      # variants, OpenMP at 5000/10000/12000,
+#                                      # MPI 1/8/16 ranks at 10000 plus the
+#                                      # pinned sweep, weak scaling, Advisor
+#                                      # without the MPI collection
 #   ADVISOR=0 bash scripts/run_all.sh  # skip the Advisor collections (10 min)
+# (a size list passed as a single space means "none"; an empty string would
+#  fall back to the sub-script's default)
 #
 # Rough phase times (i9-12900K, icx), full mode:
 #   serial 45 min   kernelfix 2 min   OpenMP 45 min   MPI 35 min
@@ -23,11 +31,12 @@ cd "$ROOT"
 export MACHINE_TAG=${MACHINE_TAG:-$(hostname -s 2>/dev/null || echo unknown)}
 ENVDIR="bench/$MACHINE_TAG/lab_env"
 QUICK=${QUICK:-0}
-echo "==> MACHINE_TAG=$MACHINE_TAG (outputs in bench/$MACHINE_TAG/) quick=$QUICK"
+GAP=${GAP:-0}
+echo "==> MACHINE_TAG=$MACHINE_TAG (outputs in bench/$MACHINE_TAG/) quick=$QUICK gap=$GAP"
 mkdir -p "bench/$MACHINE_TAG"
 START=$(date +%s)
 LOG="bench/$MACHINE_TAG/run_log.txt"
-{ echo "run_all.sh $(date -u) host=$(hostname -f 2>/dev/null || hostname) quick=$QUICK"; } >> "$LOG"
+{ echo "run_all.sh $(date -u) host=$(hostname -f 2>/dev/null || hostname) quick=$QUICK gap=$GAP"; } >> "$LOG"
 phase() { echo "[$(date -u +%H:%M:%S) +$(( ($(date +%s) - START) / 60 )) min] $*" | tee -a "$LOG"; }
 
 # Guard: refuse to build if any source carries stray NUL bytes, which would
@@ -70,8 +79,11 @@ fi
 
 # 3. serial baseline (also copies the vectorisation report into the env folder)
 phase "step 3: serial"
-if [ "$QUICK" = 1 ]; then
-  SERIAL_BLOCKED_SIZES="10000 12000" SERIAL_IKJ_SIZES="10000" SERIAL_IJK_SIZES="" \
+if [ "$GAP" = 1 ]; then
+  SERIAL_BLOCKED_SIZES="${SERIAL_BLOCKED_SIZES:-12000}" SERIAL_IKJ_SIZES=" " SERIAL_IJK_SIZES=" " \
+  SERIAL_OPT_SWEEP=0 SERIAL_BS_SWEEP=0 bash scripts/run_all_serial.sh
+elif [ "$QUICK" = 1 ]; then
+  SERIAL_BLOCKED_SIZES="${SERIAL_BLOCKED_SIZES:-10000 12000}" SERIAL_IKJ_SIZES="${SERIAL_IKJ_SIZES:-10000}" SERIAL_IJK_SIZES=" " \
   SERIAL_OPT_SWEEP=0 SERIAL_BS_SWEEP=0 bash scripts/run_all_serial.sh
 else
   bash scripts/run_all_serial.sh
@@ -84,12 +96,18 @@ bash scripts/run_kernelfix.sh || echo "!! kernelfix failed; continuing" >&2
 
 # 5. OpenMP
 phase "step 5: openmp"
-bash scripts/run_all_omp.sh
+if [ "$GAP" = 1 ]; then
+  LARGE_SIZES="${LARGE_SIZES:- }" OMP_NUMA=0 bash scripts/run_all_omp.sh
+else
+  bash scripts/run_all_omp.sh
+fi
 
 # 6. MPI (a failure here must not discard the serial and OpenMP CSVs)
 phase "step 6: mpi"
-if [ "$QUICK" = 1 ]; then
-  SIZES="10000" bash scripts/run_all_mpi.sh || echo "!! MPI phase failed; serial and OpenMP results are still saved" >&2
+if [ "$GAP" = 1 ]; then
+  SIZES="${SIZES:-10000}" RANKS="${RANKS:-1 8 16}" bash scripts/run_all_mpi.sh || echo "!! MPI phase failed; serial and OpenMP results are still saved" >&2
+elif [ "$QUICK" = 1 ]; then
+  SIZES="${SIZES:-10000}" bash scripts/run_all_mpi.sh || echo "!! MPI phase failed; serial and OpenMP results are still saved" >&2
 else
   bash scripts/run_all_mpi.sh || echo "!! MPI phase failed; serial and OpenMP results are still saved" >&2
 fi
@@ -101,7 +119,11 @@ bash scripts/run_weak.sh || echo "!! weak scaling failed; continuing" >&2
 # 8. Intel Advisor rooflines (serial and OpenMP; MPI too unless ADV_MPI=0)
 if [ "${ADVISOR:-1}" = 1 ]; then
   phase "step 8: advisor"
-  bash scripts/run_advisor.sh || echo "!! advisor failed; continuing" >&2
+  if [ "$GAP" = 1 ]; then
+    ADV_MPI=0 bash scripts/run_advisor.sh || echo "!! advisor failed; continuing" >&2
+  else
+    bash scripts/run_advisor.sh || echo "!! advisor failed; continuing" >&2
+  fi
 fi
 
 phase "done"

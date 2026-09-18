@@ -1,0 +1,52 @@
+Second lab session: rerun after the OpenMP fix (about 1 hour)
+
+Before you start
+  - The workstation must be idle. Nobody else's job on it, or the numbers are noise.
+  - You need this folder (unzipped) and a USB stick to carry the results back.
+  - Do not log out or lock the screen while it runs.
+
+1. Open a terminal
+   Applications menu -> Terminal (or press Ctrl+Alt+T).
+   The terminal is a window where you type a command and press Enter.
+   Copy each line below, paste it (Ctrl+Shift+V), press Enter, wait for the
+   prompt to come back before the next one.
+
+2. Go to the folder
+   If you unzipped in Downloads:
+     cd ~/Downloads/5965588HPC
+   (if it says "No such file or directory", type   ls ~/Downloads   and use
+    the folder name it shows)
+
+3. Load the Intel compilers
+     source /opt/intel/oneapi/setvars.sh
+   You should see ":: oneAPI environment initialized ::".
+
+4. Check the machine is idle
+     uptime
+   The three "load average" numbers should all be below 1.
+
+5. Two-minute check of the fix
+     bash scripts/run_kernelfix.sh
+   At the end it prints "GFLOP/s per trial". Read two lines:
+     blocked thr=1          about 46   (the fixed kernel)
+     blocked-inline thr=1   about 25   (the old kernel)
+   If "blocked thr=1" is far below 40, stop here and send me
+   bench/<hostname>/openmp_kernelfix_remarks.txt.
+
+6. The run (about 1 hour, prints a "[hh:mm:ss +N min] step" line per phase)
+     GAP=1 bash scripts/run_all.sh
+   Leave the window open. It ends with "done" and a file list.
+   If you have 2.5 hours instead, run   bash scripts/run_all.sh   (everything).
+
+7. Take the results home
+   Plug in the USB stick, wait a few seconds, then:
+     ls /media/$USER
+   It prints the stick's name. Copy the results with that name:
+     cp -r bench /media/$USER/<name-it-printed>/
+   Alternatively, zip and mail it to yourself:
+     zip -r results.zip bench
+   and attach results.zip in the browser.
+
+If a command prints "command not found"
+   unzip missing:  python3 -m zipfile -e gemm_lab_rerun.zip .
+   zip missing:    tar czf results.tgz bench
