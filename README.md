@@ -8,8 +8,9 @@ different platforms) and a Tesla P100.
 
 MSc High Performance Computing project, DIBRIS, University of Genoa.
 
-**[Read the full report (PDF, 38 pp)](report/report.pdf)**. Every number in it is traceable
-to a file committed under [`bench/`](bench).
+**[Read the full report (PDF, 31 pp)](report/report.pdf)**, built from
+[`report/report.tex`](report/report.tex). Every number in it is traceable to a file
+committed under [`bench/`](bench).
 
 ## Headline results
 
@@ -101,7 +102,8 @@ bench/
   kaggle_p100/ Kaggle P100 sweep + registered predictions
 notebooks/    the three CUDA notebooks, outputs intact
 report/
-  report.pdf  the report
+  report.tex  the report (LaTeX source)
+  report.pdf  the same, built with pdflatex
   figs/       every figure in it
 ```
 
@@ -120,9 +122,10 @@ python scripts/make_charts.py              # regenerates every chart in report/f
 ```
 
 `make_charts.py` reads only the committed CSVs of the two sessions, so every chart in the
-report can be regenerated from the raw data. The one figure it does not draw is the section
-3.4 roofline, which is a browser screenshot of the committed
-[`bench/wk000/advisor/serial/roofline.html`](bench/wk000/advisor/serial/roofline.html).
+report can be regenerated from the raw data. The two figures it does not draw are the
+rooflines of sections 3.4 and 4.1, which are browser screenshots of the committed
+[`bench/wk000/advisor/serial/roofline.html`](bench/wk000/advisor/serial/roofline.html) and
+[`bench/wk000_sep/advisor/openmp/roofline.html`](bench/wk000_sep/advisor/openmp/roofline.html).
 
 Kernels take a compile-time tile size: `make BS=128` overrides the default 64.
 

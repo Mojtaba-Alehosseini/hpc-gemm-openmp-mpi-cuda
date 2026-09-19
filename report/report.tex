@@ -1,0 +1,878 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage[margin=2.3cm]{geometry}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{caption}
+\usepackage{parskip}
+\usepackage[hidelinks]{hyperref}
+\captionsetup{font=small,labelfont=bf,skip=4pt}
+\setlength{\emergencystretch}{3em}
+\providecommand{\tightlist}{\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+\graphicspath{{./}}
+
+\title{Dense matrix multiplication across four parallel paradigms\\[6pt]
+\large Sequential, OpenMP, MPI and CUDA on an i9-12900K, a Tesla T4 and a Tesla P100}
+\author{Mojtaba Alehosseini}
+\date{September 2026}
+
+\begin{document}
+\maketitle
+\tableofcontents
+\clearpage
+
+\section*{Abstract}
+\addcontentsline{toc}{section}{Abstract}
+
+I implemented double-precision dense matrix multiply five ways and measured all of them: a sequential kernel in three loop orders plus a cache-blocked version, an OpenMP variant, an MPI variant, and a CUDA kernel in naive and shared-memory tiled forms. The CPU work ran on a lab workstation with an Intel i9-12900K. The GPU work ran on a Tesla T4 (twice, on two different platforms) and a Tesla P100.
+
+Three results are worth stating up front, because they are not what I expected when I started.
+
+The best sequential kernel reaches 46.09 GFLOP/s at n=12000, which is 72.3\% of the single-core double-precision ceiling Intel Advisor measured on this machine. That is high enough that most of the classical sequential optimisations I was supposed to demonstrate had already been applied by the compiler before I got to them.
+
+Both OpenMP and MPI stop scaling at exactly 8 threads. The i9-12900K has 8 performance cores and 8 efficiency cores, and with a static schedule the fast cores sit and wait for the slow ones. Past 8 threads the static schedule does not just stop improving, it goes backwards: 340.6 GFLOP/s at 8 threads becomes 173.8 at 16. A guided schedule recovers it to 399.6. That one clause is worth 2.30x. MPI has no such clause, and it has a placement problem of its own: Intel MPI did not pin the ranks on this machine, and pinning them by hand takes 8 ranks from 286 to 330 GFLOP/s.
+
+The Tesla T4 loses. Against the same sequential baseline, OpenMP reaches 8.21x, pinned MPI 7.16x, and the T4 manages 5.03x. A consumer GPU with a 1:32 double-precision rate is simply not competitive with sixteen CPU cores at this arithmetic. The Tesla P100, which runs FP64 at 1:2, reaches 27.4x and settles the point: the GPU was never the problem, the precision was.
+
+\begin{longtable}[]{@{}lllll@{}}
+\toprule
+Paradigm & Configuration & n & GFLOP/s & Speed-up\tabularnewline
+\midrule
+\endhead
+Sequential & blocked, BS=64, 1 core & 12000 & 46.09 & 1.00x\tabularnewline
+OpenMP & 16 threads, guided & 12000 & 378.5 & 8.21x\tabularnewline
+MPI & 8 ranks, default placement & 12000 & 276.3 & 5.99x\tabularnewline
+MPI & 8 ranks, one per P-core & 10000 & 329.8 & 7.16x\tabularnewline
+CUDA, Tesla T4 & tiled, BLOCK=32, kernel only & 20000 & 232.0 & 5.03x\tabularnewline
+CUDA, Tesla T4 & tiled, BLOCK=32, end-to-end & 20000 & 225.1 & 4.88x\tabularnewline
+CUDA, Tesla P100 & tiled, BLOCK=16, kernel only & 20000 & 1264.7 & 27.4x\tabularnewline
+CUDA, Tesla P100 & tiled, BLOCK=16, end-to-end & 20000 & 1083.1 & 23.5x\tabularnewline
+\bottomrule
+\end{longtable}
+
+The table quotes each paradigm's recommended configuration at a size where the trends have settled and the sequential floor rule is respected (section 2.5). The pinned MPI row is the one exception to the floor rule, kept because it is the fair comparison with OpenMP at 8 workers (section 5.2). The single best points anywhere in the sweeps are close to these and appear in their own sections.
+
+Every number in this report comes from a file committed under \texttt{bench/} or \texttt{src/}: CSVs for timings, device-query and probe logs for hardware, the Advisor exports and the compiler optimisation reports for tool evidence. Where a quoted value is a derivation rather than a literal in the file (one case, section 3.4), the text shows the derivation.
+
+\section{Hardware and software}
+
+The brief asks for the compute capability of every resource used. Four machines produced numbers, so all four are listed.
+
+\subsection{Lab workstation (CPU experiments)}
+
+Everything here was read from \texttt{bench/\allowbreak{}wk000/\allowbreak{}lab\_\allowbreak{}env/\allowbreak{}probe.log}, captured on the machine in the same session as the measurements.
+
+{\small
+\begin{longtable}[]{@{}>{\raggedright\arraybackslash}p{0.177\dimexpr\linewidth-4\tabcolsep\relax}>{\raggedright\arraybackslash}p{0.823\dimexpr\linewidth-4\tabcolsep\relax}@{}}
+\toprule
+Item & Value\tabularnewline
+\midrule
+\endfirsthead
+\endhead
+Host & wk000.educ.dibris.local\tabularnewline
+CPU & 12th Gen Intel Core i9-12900K (Alder Lake)\tabularnewline
+Topology & 1 socket, 16 cores, 24 threads\tabularnewline
+Core layout & 8 performance cores with 2 threads each, plus 8 efficiency cores with 1 thread\tabularnewline
+Frequency & 800 MHz to 4020 MHz\tabularnewline
+L1d & 640 KiB across 16 instances\tabularnewline
+L1i & 768 KiB across 16 instances\tabularnewline
+L2 & 14 MiB across 10 instances\tabularnewline
+L3 & 30 MiB, single instance\tabularnewline
+NUMA & 1 node, all 24 threads\tabularnewline
+Memory & 63 GB\tabularnewline
+Vector ISA & AVX2, FMA, AVX-VNNI\tabularnewline
+OS & Debian GNU/Linux 12 (bookworm)\tabularnewline
+Compiler & Intel icx 2023.2.1\tabularnewline
+MPI & Intel MPI 2021.10.0\tabularnewline
+\bottomrule
+\end{longtable}}
+
+Two entries in that table did more damage to my assumptions than the rest combined.
+
+The first is the core layout. 16 cores and 24 threads do not divide the way they would on a homogeneous chip. Alder Lake pairs 8 P-cores (2 threads each, so 16 logical) with 8 E-cores (1 thread each). The L2 line is the giveaway: 14 MiB over 10 instances is 8 P-core slices of 1280 KB plus 2 E-core cluster slices of 2048 KB, and the lstopo dump in \texttt{probe.log} shows the split directly (Core L\#0-7: 48 KB L1d, two hardware threads; Core L\#8-15: 32 KB L1d, one thread, four cores per shared L2). Sections 4 and 5 are largely about what that split does to scaling.
+
+The second is the absence of AVX-512. Alder Lake ships with the AVX-512 units fused off, so \texttt{-qopt-zmm-usage=high} in my build flags does nothing at all. I left the flag in the committed build string rather than quietly deleting it, because the vectorisation report and the Advisor survey both show the hot loop compiled to AVX2, and that disagreement between what I asked for and what I got is worth showing.
+
+\subsection{GPUs}
+
+Three GPU sessions, all captured by the device query I wrote (\texttt{src/cuda/devicequery.cu}) in the same session as the measurements.
+
+\begin{longtable}[]{@{}llll@{}}
+\toprule
+Item & Colab T4 & Kaggle T4 & Kaggle P100\tabularnewline
+\midrule
+\endhead
+Device & Tesla T4 & Tesla T4 & Tesla P100-PCIE-16GB\tabularnewline
+Compute capability & 7.5 & 7.5 & 6.0\tabularnewline
+SMs & 40 & 40 & 56\tabularnewline
+Boost clock & 1590 MHz & 1590 MHz & 1328 MHz\tabularnewline
+Memory & 14.56 GiB GDDR6, ECC on & 14.56 GiB & 15.89 GiB HBM2, ECC on\tabularnewline
+FP64 : FP32 rate & 1:32 & 1:32 & 1:2\tabularnewline
+Peak FP64 & 254.4 GFLOP/s & 254.4 & 4761.3\tabularnewline
+Peak bandwidth & 320.1 GB/s & 320.1 & 732.2\tabularnewline
+Ridge point (FP64) & 0.795 FLOP/byte & 0.795 & 6.503\tabularnewline
+\bottomrule
+\end{longtable}
+
+The 1:32 and 1:2 FP64 rates are architectural: Turing gives each SM two FP64 units against 64 FP32 ones, where Pascal's GP100 has a 1:2 ratio by design [9, 10].
+
+The course supplies a \texttt{devicequery.cu} that includes \texttt{helper\_cuda.h} from the CUDA samples tree, which is not on either notebook image. Rather than vendor the samples repository for one header I wrote my own query against the CUDA runtime API. It also derives the three numbers the roofline needs, which the stock program does not print. The same source ran unmodified on all three cards and reported each one correctly, including the 1:2 versus 1:32 FP64 difference that section 6 turns on.
+
+\subsection{Compilation and execution commands}
+
+The brief asks for these explicitly, so here they are in one place. The compile lines are copied from the committed build records (\texttt{bench/\allowbreak{}wk000/\allowbreak{}*\_\allowbreak{}build.txt}); the run lines are the ones \texttt{scripts/run\_all\_*.sh} execute.
+
+\begin{scriptsize}\begin{verbatim}
+# CPU builds (lab workstation, icx 2023.2.1 / Intel MPI 2021.10.0)
+icx    -std=c11 -DNDEBUG -DBS=64 -I../common -Wall -Wextra -O3 -xHost \
+       -qopt-zmm-usage=high                         gemm_serial.c -o gemm_serial
+icx    <same flags> -qopenmp                        gemm_omp.c    -o gemm_omp
+mpiicx <same flags>                                 gemm_mpi.c    -o gemm_mpi
+# the optimisation reports quoted in sections 3-4 come from `make report`,
+# which rebuilds with: -qopt-report=5 -qopt-report-file=<kernel>.optrpt
+
+# CPU runs
+taskset -c 0 ./gemm_serial <n> <ijk|ikj|blocked> <trials>          # pinned to core 0
+OMP_NUM_THREADS=<p> OMP_SCHEDULE=<schedule> \
+  OMP_PROC_BIND=close OMP_PLACES=cores \
+  GEMM_FIRSTTOUCH=<0|1> ./gemm_omp <n> <trials>                    # threads pinned to cores
+mpirun -n <p> ./gemm_mpi <n> <trials>                              # Intel MPI default placement (5.2)
+PIN_CPUS=0,2,4,6,8,10,12,14 I_MPI_PIN=0 \
+  mpirun -n 8 bash scripts/pinwrap.sh ./gemm_mpi <n> <trials>    # one rank per P-core (taskset)
+
+# Intel Advisor (per binary; output committed under bench/wk000/advisor/)
+advisor --collect=roofline --project-dir=<dir> -- ./gemm_serial 5000 blocked 1
+advisor --report=roofline  --project-dir=<dir> --report-output=roofline.html
+advisor --report=survey    --project-dir=<dir> --format=csv --report-output=survey.csv
+
+# GPU builds and runs (Colab / Kaggle notebooks)
+nvcc -O3 -std=c++14 -arch=sm_75 --use_fast_math -Xcompiler -Wall -Wextra \
+     gemm_cuda.cu -o gemm_cuda                                     # T4;  sm_60 on the P100
+./gemm_cuda <n> <naive|tiled> <block> <trials>
+ncu --metrics <list> ./gemm_cuda 5000 tiled 32 1                   # counters, Colab only
+\end{verbatim}\end{scriptsize}
+
+Two of those environment settings carry weight later. \texttt{OMP\_PLACES=cores} is what makes the OpenMP thread placement provable in section 4.1, and the two \texttt{mpirun} lines are the two MPI sweeps of section 5.2: Intel MPI's default placement, which on this machine turned out to be no pinning at all, and one rank per physical core through a small \texttt{taskset} wrapper.
+
+\section{Definitions and measurement rules}
+
+This section fixes the quantities and the protocol used everywhere else, so the result sections do not have to re-explain them.
+
+\subsection{Speed-up and efficiency}
+
+For p workers, speed-up and efficiency are
+
+\begin{scriptsize}\begin{verbatim}
+S(p) = T_seq / T(p)        E(p) = S(p) / p
+\end{verbatim}\end{scriptsize}
+
+where T\_seq is the best sequential time, not the parallel binary run on one worker. The brief is firm on that. After the fix in section 3.5 the OpenMP kernel on one thread is within 4\% of the serial kernel, so the rule costs little here; the July build was nearly a factor of two slower, and dividing by that would have flattered every OpenMP number by the same factor.
+
+I also report a second view, the internal speed-up S\_int(p) = T(1) / T(p) computed within one binary. It answers a different question: how well does the decomposition itself scale, separately from any single-worker penalty the parallel build carries? Tables in sections 4 and 5 carry both columns, labelled. Only S counts as a speed-up claim; S\_int measures the decomposition.
+
+\subsection{Amdahl's law}
+
+If a fraction s of the work is serial, S(p) = 1 / (s + (1-s)/p), with ceiling 1/s as p grows [1]. I use it backwards in section 4.2: measure S(p) at low p, solve for the serial fraction
+
+\begin{scriptsize}\begin{verbatim}
+s = (1/S - 1/p) / (1 - 1/p),
+\end{verbatim}\end{scriptsize}
+
+and check whether the implied ceiling can explain the plateau that shows up at high p.~If the ceiling is far above the plateau, a serial fraction is not what stopped the program.
+
+\subsection{Gustafson's law}
+
+Gustafson's answer to Amdahl is that workloads grow with the machine: at fixed time and growing n, scaled speed-up is S'(p) = p - s(p-1) [2]. Sections 4.1 to 4.4 and 5 are strong scaling (fixed n, more workers), so Amdahl is the model there. Section 4.5 adds the weak-scaling run, with n growing as the cube root of p so that the arithmetic per worker stays fixed. With GEMM's n\^{}3 arithmetic against n\^{}2 data it should look better than the strong-scaling tables, and it does, up to the P-core boundary.
+
+\subsection{The roofline model}
+
+A kernel with arithmetic intensity AI (FLOP per byte of traffic) on a machine with peak compute P and bandwidth B cannot exceed min(P, AI x B) [3]. The intensity where the two bounds cross, P/B, is the ridge point. I use two rooflines: Intel Advisor's measured single-core roofs for the CPU (section 3.4), and roofs derived from the device query for the GPUs (section 6.6). The P100 section is a deliberate test of this model, with predictions registered before the sweep ran; it scores two of five (section 6.6).
+
+\subsection{Measurement protocol}
+
+\textbf{Aggregation.} Every value in a table is the median over that configuration's trials, never the best trial. The brief's instruction to ``use the BEST sequential execution time'' picks which kernel is the reference; it does not license cherry-picking trials. With two trials the median is their average.
+
+Trial counts vary by cost and are stated with each table: 5 for serial n\textless=10000, MPI n\textless=10000 with default placement, and every CUDA point; 3 for serial n\textgreater=12000, the block-size sweeps, ikj, MPI n\textgreater=12000, the pinned MPI sweep, the four OpenMP builds and weak scaling; 2 for OpenMP at n=10000 and 12000 (3 at n=5000); 1 for ijk and the optimisation-level sweep. The September runs do one untimed warm-up pass before the timed trials; the July runs have none, and trial 0 is visibly slow in a few of the July CPU configurations. Section 4.3 has the one kind of outlier that survives the warm-up.
+
+Sessions. The CPU data comes from two lab sessions on the same workstation, same compiler and flags: 14 July (\texttt{bench/wk000/}: the sequential kernels and their sub-studies, MPI at 5000, 10000 and 15000, the Advisor collections) and 18 September (\texttt{bench/wk000\_sep/}: OpenMP, MPI at 10000 and 12000, the pinned MPI sweep, weak scaling, the four OpenMP builds). The September session re-measured the sequential baseline at 46.02 GFLOP/s against July's 46.09, a 0.15\% difference, so 46.09 stays the reference. The July OpenMP numbers were replaced, and section 3.5 says why.
+
+\textbf{The 60-second floor.} The brief requires no sequential timing under 60 seconds and names n=5000 and 10000. My sequential kernel is fast enough that both named sizes fall under the floor:
+
+\begin{longtable}[]{@{}lllll@{}}
+\toprule
+n & 5000 & 10000 & 12000 & 15000\tabularnewline
+\midrule
+\endhead
+sequential time & 5.49 s & 43.67 s & 74.98 s & 146.76 s\tabularnewline
+clears 60 s & no & no & \textbf{yes} & yes\tabularnewline
+\bottomrule
+\end{longtable}
+
+So the small sizes are used to choose configurations cheaply, the conclusions are confirmed at large sizes, and the baseline plus every headline but one sits at a size that clears the floor (the exception is the pinned MPI row, section 5.2). n=5000 and n=10000 stay in the tables because the brief names them; neither is the baseline.
+
+Pinning. Serial runs are pinned to core 0 with \texttt{taskset}. OpenMP threads are pinned with \texttt{OMP\_\allowbreak{}PROC\_\allowbreak{}BIND=close\ OMP\_\allowbreak{}PLACES=cores}. MPI ranks run two ways: with Intel MPI's default placement, which on this machine is no pinning at all (the rank map in \texttt{bench/\allowbreak{}wk000\_\allowbreak{}sep/\allowbreak{}mpi\_\allowbreak{}rankmap.txt} shows every rank bound to all 24 CPUs), and pinned one rank per physical core with \texttt{taskset} (\texttt{scripts/pinwrap.sh}). Section 5.2 compares the two.
+
+\section{Sequential kernel and the baseline}
+
+\subsection{Optimisation level}
+
+The blocked kernel at n=5000, built at each \texttt{icx} level, one run per level:
+
+\begin{longtable}[]{@{}lll@{}}
+\toprule
+Level & Time (s) & GFLOP/s\tabularnewline
+\midrule
+\endhead
+-O0 & 154.22 & 1.62\tabularnewline
+-O1 & 64.76 & 3.86\tabularnewline
+-O2 & 20.06 & 12.46\tabularnewline
+-O3 -xHost & 5.50 & 45.46\tabularnewline
+\bottomrule
+\end{longtable}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=4.08in]{figs/fig03_serial_optlevel.png}
+\caption{Optimisation level, blocked kernel at n=5000.}
+\end{figure}
+
+O0 to O3 is a factor of 28.0. Most of that is not clever: it is the compiler being allowed to keep values in registers and emit vector FMAs instead of reloading everything from memory after every statement. The jump from O2 to O3 alone is 3.6x, and that step is where \texttt{-xHost} turns on AVX2.
+
+I report O0 because the brief asks for it, but a baseline built at O0 would be dishonest. All speed-ups in this report divide by an O3 number.
+
+\subsection{Loop order}
+
+{\small
+\begin{longtable}[]{@{}>{\raggedright\arraybackslash}p{0.185\dimexpr\linewidth-16\tabcolsep\relax}>{\raggedright\arraybackslash}p{0.105\dimexpr\linewidth-16\tabcolsep\relax}>{\raggedright\arraybackslash}p{0.105\dimexpr\linewidth-16\tabcolsep\relax}>{\raggedright\arraybackslash}p{0.105\dimexpr\linewidth-16\tabcolsep\relax}>{\raggedright\arraybackslash}p{0.123\dimexpr\linewidth-16\tabcolsep\relax}>{\raggedright\arraybackslash}p{0.123\dimexpr\linewidth-16\tabcolsep\relax}>{\raggedright\arraybackslash}p{0.123\dimexpr\linewidth-16\tabcolsep\relax}>{\raggedright\arraybackslash}p{0.132\dimexpr\linewidth-16\tabcolsep\relax}@{}}
+\toprule
+Kernel & n=1000 & n=2000 & n=5000 & n=10000 & n=12000 & n=15000 & trials\tabularnewline
+\midrule
+\endfirsthead
+\endhead
+ijk & 42.53 & 45.25 & - & - & - & - & 1\tabularnewline
+ikj & 45.85 & 45.50 & 45.49 & 46.07 & - & - & 3\tabularnewline
+blocked, BS=64 & - & - & 45.57 & 45.80 & 46.09 & 45.99 & 5, 5, 3, 3\tabularnewline
+\bottomrule
+\end{longtable}}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{figs/fig02_serial_gflops_vs_n.png}
+\caption{Sequential kernels against the measured single-core ceiling.}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=4.67in]{figs/fig01_serial_time_vs_n.png}
+\caption{The same runs as wall-clock time. Both axes are logarithmic, and all three kernels track the same n\^{}3 slope, which is the point: none of them is falling off a cache cliff at these sizes.}
+\end{figure}
+
+The expected result is that \texttt{ijk} walks down a column of B with stride n, misses cache on every access, and collapses. What I measured is \texttt{ijk} within 0.5\% of \texttt{ikj} at n=2000, and 7.8\% behind at n=1000 (one \texttt{ijk} trial against a median of three, so I would not lean on either gap). What I did not measure is a collapse.
+
+The compiler's optimisation report says why, in so many words. \texttt{S}\texttt{rc/\allowbreak{}serial/\allowbreak{}gemm\_\allowbreak{}serial.optrpt} line 338, inside \texttt{dgemm\_ijk}:
+
+\begin{scriptsize}\begin{verbatim}
+remark #25444: Loopnest interchanged: ( 1 2 3 ) --> ( 1 3 2 )
+\end{verbatim}\end{scriptsize}
+
+That is (I,j,k) rewritten into (I,k,j) at compile time. The same nest also gets \texttt{remark\ \#25566:\ blocked\ by\ 64} and \texttt{remark\ \#25540:\ Loop\ unrolled\ and\ jammed\ by\ 8}. So at \texttt{-O3\ -xHost} I am not comparing two loop orders, I am comparing the compiler's output for both, which is nearly the same program [11]. The classical result is real, but it belongs to a compiler that does not do this.
+
+Because the interchange happens at compile time, it does not depend on the working set: the binary is interchanged at every n.~The remaining gap is narrower than I first wrote it: \texttt{ijk} was only run at n=1000 and 2000, so I have not verified that the \emph{interchanged} code keeps up at sizes that leave the 30 MiB L3. \texttt{I}\texttt{kj} at n=10000 reaches 46.07, and running \texttt{ijk} there would close the question. What the compiler cannot repair is the O0 case, where no interchange happens; I did not measure the two orders at O0, and that single missing pair of runs is what would have shown the textbook effect directly.
+
+The same caution applies to blocking. \texttt{I}\texttt{kj} at n=10000 reaches 46.07 and blocked reaches 45.80. Manual blocking buys nothing here, and the optimisation report again says why: \texttt{dgemm\_ikj} gets \texttt{remark\ \#25566:\ blocked\ by\ 64} too. The compiler blocks the plain loop by the same factor I chose by hand.
+
+\subsection{Cache blocking factor}
+
+Blocked kernel at n=10000, median of 3, from a separate sweep (\texttt{bench/\allowbreak{}wk000/\allowbreak{}serial\_\allowbreak{}blocksize.csv}; its BS=64 point, 45.89, differs from the 45.80 in the section 3.2 table because they are different runs of the same configuration):
+
+\begin{longtable}[]{@{}ll@{}}
+\toprule
+BS & GFLOP/s\tabularnewline
+\midrule
+\endhead
+32 & 38.2\tabularnewline
+64 & 45.9\tabularnewline
+128 & 32.2\tabularnewline
+256 & 33.3\tabularnewline
+\bottomrule
+\end{longtable}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=4.08in]{figs/fig04_serial_blocksize.png}
+\caption{Blocking factor sweep at n=10000.}
+\end{figure}
+
+BS=64 wins, and the shape either side of it makes sense. Three BS x BS double tiles at BS=64 are 96 KiB, which fits the 1.25 MiB L2 slice of a P-core with room for streaming. At BS=128 the same three tiles are 384 KiB and the reuse starts spilling; at BS=32 the tile is small enough that loop overhead and short vector runs eat the gain. BS=64 is used everywhere else in this report.
+
+This sweep ran on the sequential binary, and BS=64 was then reused for OpenMP and MPI. In September I repeated it under OpenMP at 8 threads and n=10000 (\texttt{bench/\allowbreak{}wk000\_\allowbreak{}sep/\allowbreak{}openmp\_\allowbreak{}blocksize.csv}): BS=32 gives 318.5 GFLOP/s, BS=64 338.4 and BS=128 231.8, the same shape and the same winner, so the tile chosen on one core holds with eight P-cores busy.
+
+\subsection{What Intel Advisor says}
+
+I collected an Advisor roofline for the serial, OpenMP and MPI binaries at n=5000 (\texttt{scripts/run\_advisor.sh}, output committed under \texttt{bench/wk000/advisor/}), and repeated the serial and OpenMP collections in September (\texttt{bench/\allowbreak{}wk000\_\allowbreak{}sep/\allowbreak{}advisor/\allowbreak{}}; the serial hot loop reports 5.172 s of self time there against 5.154 s in July, so the figures below stand). Advisor benchmarks the machine itself rather than trusting a spec sheet, which is why I use its ceilings rather than my own arithmetic [12].
+
+Measured single-thread ceilings on this i9-12900K, verbatim from the committed \texttt{roofline.html} export:
+
+\begin{longtable}[]{@{}ll@{}}
+\toprule
+Roof & Value\tabularnewline
+\midrule
+\endhead
+DP Vector FMA peak & 63.77 GFLOP/s\tabularnewline
+DP Vector Add peak & 31.90 GFLOP/s\tabularnewline
+Scalar Add peak & 7.98 GFLOP/s\tabularnewline
+L1 bandwidth & 382.0 GB/s\tabularnewline
+L2 bandwidth & 164.2 GB/s\tabularnewline
+L3 bandwidth & 40.6 GB/s\tabularnewline
+DRAM bandwidth & 19.04 GB/s\tabularnewline
+\bottomrule
+\end{longtable}
+
+The FP64 FMA peak of 63.77 GFLOP/s is itself evidence about the ISA. AVX2 holds 4 doubles, 2 FMA units retire 2 FLOPs each per lane, giving 16 FLOP/cycle, and 16 x 4.02 GHz is 64.3 GFLOP/s. Advisor measured 63.77. With AVX-512 the same arithmetic would give roughly double. The hardware agrees with the CPU flags: there is no AVX-512 on this part.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{figs/fig05_advisor_roofline_screenshot.png}
+\caption{Intel Advisor's roofline for the serial binary at n=5000: a screenshot of the committed \texttt{bench/\allowbreak{}wk000/\allowbreak{}advisor/\allowbreak{}serial/\allowbreak{}roofline.html} opened in a browser, with the hot loop's tooltip open. Advisor's annotations beside the dot give the two nearest roofs at this intensity: 76.39 GFLOP/s (L1) and 63.77 GFLOP/s (DP FMA).}
+\end{figure}
+
+The hot loop sits at AI = 0.20 FLOP/byte and 48.45 GFLOP/s, and Advisor labels it \texttt{Vectorized\ (Body)\ AVX2,\ processes\ Float64}. The tooltip in the screenshot is the tool's own readout for that loop: 48.453 GFLOP/s, self time 5.154 s, 1248.64 GB of memory traffic, L1 arithmetic intensity 0.2 FLOP/byte. The same values are stored in the committed export itself, as the point's log10 chart coordinates (x = -0.69897 and y = 1.68532, which are exactly 0.200 FLOP/byte and 48.45 GFLOP/s) alongside \texttt{selfTime} and \texttt{selfMem}, so the figure can be checked without a browser. The numbers also agree with each other from two directions: 2 x 5000\^{}3 FLOP over 1248.64 GB of measured traffic is 0.200 FLOP/byte, and the same FLOP count over 5.154 s is 48.51 GFLOP/s, within 0.2\% of the chart value.
+
+Two things follow from the point's position. At 76\% of the FMA roof the loop is close to compute-bound rather than starved. And at AI 0.20 the L1 roof is 382 x 0.20 = 76.4 GFLOP/s, so L1 bandwidth is the other wall nearby. The loop sits near the knee where the two meet, which is where a well-blocked GEMM should be.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{figs/fig06_advisor_survey_serial.png}
+\caption{Advisor survey: self time per loop.}
+\end{figure}
+
+The survey also confirms the hotspot: \texttt{[loop\ in\ dgemm\_blocked\ at\ gemm\_serial.c:85]} takes 5.154 s of self time, and the next largest loop in the program is 0.068 s. Nothing outside the kernel is worth optimising.
+
+Advisor's 48.45 GFLOP/s and the benchmark's 45.57 at the same n=5000 differ because they measure different things. Advisor reports the innermost loop in isolation; the benchmark divides 2n\^{}3 by the whole call. 5.154 s of loop inside 5.486 s of call accounts for the gap to within 0.2\%.
+
+\subsection{The baseline, and why it matters}
+
+Best sequential result: \textbf{46.09 GFLOP/s} at n=12000, blocked, BS=64, \texttt{icx\ -O3\ -xHost} (74.98 s, the smallest size that clears the brief's 60-second floor; see section 2.5). That is 72.3\% of the 63.77 GFLOP/s ceiling Advisor measured for one core. Every speed-up in this report divides by 46.09.
+
+The choice deserves a sentence, because the four blocked sizes land within 1.2\% of each other (45.57, 45.80, 46.09, 45.99). Picking any of them barely moves a speed-up. But n=5000 and n=10000 violate the floor, and 46.09 happens to be the largest of the four, so the compliant choice is also the conservative one.
+
+Against this baseline the two parallel binaries start from almost the same place:
+
+\begin{itemize}
+\tightlist
+\item
+  The OpenMP binary on 1 thread reaches 44.1 GFLOP/s at n=10000 and 44.4 at n=12000, 96\% of the baseline.
+\item
+  The MPI binary on 1 rank reaches 45.9 GFLOP/s at n=12000, which matches the serial kernel.
+\end{itemize}
+
+So S and S\_int differ by 4\% for OpenMP and by nothing for MPI. Both columns stay in the tables of sections 4 and 5, but they no longer tell different stories.
+
+It was not like that in July. In the first lab session the OpenMP binary ran at 24.60 GFLOP/s on one thread, 53\% of the serial kernel, and every thread count above it was slow by the same factor of about 1.85 (192.83 at 8 threads, where September gives 340.6). I put it down to the compiler, and the optimisation report of that build (\texttt{src/\allowbreak{}openmp/\allowbreak{}gemm\_\allowbreak{}omp.optrpt}) supports the mechanism: the kernel loop has no unroll-and-jam and no scalar replacement, where the serial build has both,
+
+\begin{scriptsize}\begin{verbatim}
+remark #25540: Loop unrolled and jammed by 8
+remark #25583: Number of Array Refs Scalar Replaced In Loop: 14
+\end{verbatim}\end{scriptsize}
+
+and the pragma is the cause. \texttt{\#pragma\ omp\ parallel\ for\ schedule(runtime)} makes the outer \texttt{ii} loop non-canonical (\texttt{remark\ \#15521:\ loop\ control\ variable\ was\ not\ identified}) and outlines it into a runtime dispatch loop, so the loop-nest optimiser no longer sees a perfect nest and gives up both transformations [5, 11]. The MPI kernel, the same loop body with no directive, keeps both remarks and runs at the serial rate. The report was right about the mechanism; I was wrong about its size.
+
+In September I built the same file four ways and timed each on one pinned thread and on the eight P-cores (\texttt{scripts/\allowbreak{}run\_\allowbreak{}kernelfix.sh}, \texttt{bench/\allowbreak{}wk000\_\allowbreak{}sep/\allowbreak{}openmp\_\allowbreak{}kernelfix.csv}, three trials each, figure below). The nest under the pragma with \texttt{schedule(runtime)}, the exact July form, gives 40.8 GFLOP/s on one thread and 322.5 on eight. The same nest with \texttt{schedule(static)} compiled in gives 45.1 and 349.3. The nest moved into its own \texttt{noinline} function with \texttt{restrict} arguments, called from the parallel loop, gives 43.7 and 340.9 with either schedule clause. The serial kernel alongside gives 45.5. So the lost transformations cost 10\% on one thread, not 47\%, and the function form recovers most of that while keeping the runtime schedule that the sweep in section 4.3 needs. That is the build every OpenMP number in this report comes from.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{figs/fig18_openmp_kernel_builds.png}
+\caption{Four builds of the same OpenMP source, one thread and eight, against the serial kernel.}
+\end{figure}
+
+The other 37\% of the July gap did not reproduce. Same source, same icx 2023.2.1, same flags, same machine, and the July binary form runs 1.66x faster in September than it did in July, while the July serial and MPI numbers reproduce to within 1\%. Something in the machine's state slowed the OpenMP phase of that session (45 minutes between the serial and the MPI phases) and the session did not record what. It did not log the load average, and I did not think to. The September scripts write the load average before every phase (\texttt{run\_log.txt}; it was 0.04 before the first run started). I cannot name the cause, so I report it as what it is: a measurement I could not reproduce, and have replaced.
+
+Two lessons stay. The compile-level effect is real and worth knowing about: the optimisation report and the four-build experiment agree that the outlined nest loses two loop transformations, and the fix is to keep the hot nest in a plain function. And a factor of 1.85 that matches a compiler cost model can still be mostly something else. The cost model predicted 1.70x from vector costs of 3.1875 against 1.875 per k-iteration; the measured effect of that difference is 1.10x. I believed the number because it fitted.
+
+\subsection{Correctness}
+
+Every configuration validates its result on trial 0 and writes \texttt{checksum\_ok} into the CSV; later trials of the same configuration carry the trial-0 verdict rather than re-scanning 600 million elements inside a timing loop (that is deliberate; the comment at \texttt{gemm\_serial.c:157} says so). No check ever failed, on any platform.
+
+I want to be precise about what that check proves, because it is weaker than it looks. A and B are filled with the constants 2.0 and 3.0, inherited from the course starter \texttt{matrixmult.c}, and the check verifies every C element equals 6.0n. With constant operands, any product of an A element and a B element is 6.0, so the check confirms that exactly n such products were accumulated into each output. It verifies the FLOP count, not the addressing: a transposed index, a swapped i/j, or reading A where B was meant would all pass. A single small-n run against a reference GEMM with non-constant operands would close that hole. I did not do it, so what I can claim is this: the checksum, plus the hardware-counter check in section 6.3 that confirms the FLOP model exactly, is the evidence I have.
+
+\section{OpenMP}
+
+\subsection{Scaling, and the cliff at 8 threads}
+
+n=10000, static schedule, first touch on, two trials per point (their average; see section 2.5), September session. S divides by the 46.09 baseline; S\_int divides by this binary's own 1-thread time.
+
+{\small
+\begin{longtable}[]{@{}>{\raggedright\arraybackslash}p{0.147\dimexpr\linewidth-12\tabcolsep\relax}>{\raggedright\arraybackslash}p{0.147\dimexpr\linewidth-12\tabcolsep\relax}>{\raggedright\arraybackslash}p{0.105\dimexpr\linewidth-12\tabcolsep\relax}>{\raggedright\arraybackslash}p{0.099\dimexpr\linewidth-12\tabcolsep\relax}>{\raggedright\arraybackslash}p{0.126\dimexpr\linewidth-12\tabcolsep\relax}>{\raggedright\arraybackslash}p{0.377\dimexpr\linewidth-12\tabcolsep\relax}@{}}
+\toprule
+Threads & GFLOP/s & S & E & S\_\allowbreak{}int & Per-thread GFLOP/s\tabularnewline
+\midrule
+\endfirsthead
+\endhead
+1 & 44.1 & 0.96x & 96\% & 1.00x & 44.1\tabularnewline
+2 & 88.4 & 1.92x & 96\% & 2.00x & 44.2\tabularnewline
+4 & 173.1 & 3.75x & 94\% & 3.92x & 43.3\tabularnewline
+8 & 340.6 & 7.39x & 92\% & 7.72x & 42.6\tabularnewline
+16 & 173.8 & 3.77x & 24\% & 3.94x & 10.9\tabularnewline
+24 & 165.8 & 3.60x & 15\% & 3.76x & 6.9\tabularnewline
+\bottomrule
+\end{longtable}}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=5.74in]{figs/fig07_openmp_speedup.png}
+\caption{OpenMP speed-up against the best sequential kernel.}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=5.58in]{figs/fig08_openmp_efficiency.png}
+\caption{OpenMP efficiency.}
+\end{figure}
+
+The two speed-up columns now agree to 4\%, because the build starts at 96\% of the baseline (section 3.5). Up to 8 threads the decomposition is close to perfect: 7.39x against the baseline, 7.72x internal, with per-thread throughput between 42.6 and 44.2 GFLOP/s. (The static series at the other two sizes reproduces the shape: 341.2 at 8 threads and 173.1 at 16 for n=5000, 344.5 and 168.2 for n=12000.)
+
+Then 16 threads is slower than 8. Not slower than ideal, slower in wall-clock: 340.6 GFLOP/s drops to 173.8. Adding hardware made the program worse by a factor of 1.96.
+
+That is the P-core/E-core boundary, and with this run configuration it is provable rather than plausible. The run script pins with \texttt{OMP\_\allowbreak{}PROC\_\allowbreak{}BIND=close\ OMP\_\allowbreak{}PLACES=cores} (\texttt{scripts/\allowbreak{}run\_\allowbreak{}all\_\allowbreak{}omp.sh}). With \texttt{OMP\_PLACES=cores} each place is a physical core, so the place list has 16 entries, and the lstopo dump in \texttt{bench/\allowbreak{}wk000/\allowbreak{}lab\_\allowbreak{}env/\allowbreak{}probe.log} gives their order: places 0-7 are the P-cores (48 KB L1d, two hardware threads each), places 8-15 are the E-cores (32 KB L1d, one thread, shared 2 MB L2 per four-core cluster). \texttt{close} binding fills places in order, so threads 1-8 land on P-cores and thread 9 is the first to land on an E-core. A static schedule hands every thread an equal slice and then waits at the implicit barrier for the last one; the E-cores take roughly four times as long on an equal slice, so the whole loop runs at E-core pace while eight P-cores idle at the barrier. The per-thread column shows it plainly: 42.6 GFLOP/s per thread at 8, then 10.9 at 16. (That 10.9 is the E-core's own rate on this kernel: under a barrier the E-cores set the finish time for all 16 equal slices, so the aggregate is 16 times whatever one E-core delivers.)
+
+Two alternative explanations fail on the same evidence. Hyper-threading is ruled out structurally: with \texttt{OMP\_PLACES=cores} the second SMT thread of a P-core is never a separate place, so threads 9-16 cannot be SMT siblings. And memory bandwidth is ruled out by the schedule experiment below: guided reaches 399.6 GFLOP/s at 16 threads, well above the 340.6 that static manages at 8, and a bandwidth wall that binds at 8 threads cannot be exceeded at 16.
+
+The 24-thread row needs one more ingredient than waiting. The threads wrap over the 16 places, so the P-cores pick up second threads, and smaller slices should in fact shorten the E-core wait: 24 slices at 10.9 GFLOP/s would aggregate to about 261. Measured is 165.8, so the E-cores themselves have slowed, to roughly 6.9 GFLOP/s each, and the extra loss is contention rather than waiting: sixteen busy P-core threads roughly double the traffic into the shared L3 and DRAM, and the E-cores, which have the smallest caches and lean hardest on L3, starve first. The guided row says the same thing from the other side, falling from 399.6 at 16 threads to 311.4 at 24: a schedule can cure waiting at a barrier, not competition for the memory hierarchy.
+
+Advisor puts the September OpenMP binary on the same roofline it drew for the serial kernel. Collected at n=5000 with 8 threads (\texttt{bench/\allowbreak{}wk000\_\allowbreak{}sep/\allowbreak{}advisor/\allowbreak{}openmp/\allowbreak{}roofline.html}, screenshot below), the hot loop of \texttt{tile\_rows} sits at 0.200 FLOP/byte, the serial loop's intensity to three digits, and at 337.8 GFLOP/s against a DP FMA roof of 373.2 GFLOP/s for 8 cores, 90.5\% of the roof. The roof is 373 and not 8 x 63.8 because Advisor measures it with every core busy, at the lower all-core clock. The point stays where the serial dot was, near the knee of the L1 and FMA roofs: eight P-cores running the same compute-bound loop, with nothing new limiting them. The values are the point's coordinates in the committed export (x = -0.69897, y = 2.52871 in log10) and its self time of 5.348 s summed over the threads.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{figs/fig19_advisor_roofline_openmp_screenshot.png}
+\caption{Intel Advisor's roofline for the OpenMP binary at 8 threads, n=5000 (September session): a screenshot of the committed bench/wk000\_sep/advisor/openmp/roofline.html opened in a browser. The red dot is the tile\_rows loop at 0.20 FLOP/byte and 337.8 GFLOP/s; the DP FMA roof for 8 cores is 373.2 GFLOP/s.}
+\end{figure}
+
+\subsection{Is the plateau an Amdahl limit?}
+
+The remaining candidate is a serial fraction, and Amdahl's law can be inverted to test it (section 2.2). Take the internal speed-up at 8 threads, S\_int(8) = 7.72, where the machine is still homogeneous. The implied serial fraction is
+
+\begin{scriptsize}\begin{verbatim}
+s = (1/7.72 - 1/8) / (1 - 1/8) = 0.0052,
+\end{verbatim}\end{scriptsize}
+
+so the ceiling a serial fraction would impose is 1/s, roughly 190. The observed behaviour is a fall to S\_int(16) = 3.94. A program limited by its serial fraction flattens as it approaches a ceiling far above anything a 16-core machine can show; it does not go backwards at the ninth thread. Amdahl is not what stopped this code, the core asymmetry is [1].
+
+\subsection{Schedule}
+
+n=10000, first touch on, two trials per point, September session:
+
+\begin{longtable}[]{@{}lllll@{}}
+\toprule
+Schedule & 4 thr & 8 thr & 16 thr & 24 thr\tabularnewline
+\midrule
+\endhead
+static & 173.1 & 340.6 & 173.8 & 165.8\tabularnewline
+static,1 & 176.6 & 308.2 & 169.0 & 174.3\tabularnewline
+dynamic,8 & 173.0 & 286.8 & 210.5 & 135.7\tabularnewline
+guided & 175.6 & 347.8 & 399.6 & 311.4\tabularnewline
+\bottomrule
+\end{longtable}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=5.53in]{figs/fig09_openmp_schedule.png}
+\caption{OpenMP schedule at n=10000.}
+\end{figure}
+
+One cell needs a health warning before any conclusions. static,1 at 8 threads averages 343.0 and 273.3, a 20\% spread from one slow trial; the other three schedules at 8 threads have pairs within 1\%. This happened more than once across the September sessions: about one static-family trial in ten came out 20\% slow, with the same factor of 0.8 each time (static at 4 threads and n=12000: 178.0 and 141.6; the kernel-build runs of section 3.5: one 271 among 340s), and no guided trial ever did. The pattern fits one disturbed core. A static schedule waits at the barrier for its slowest thread, so whatever else the machine ran on one of the pinned cores for a second stretches the whole trial, while guided hands that thread fewer chunks and absorbs it. With two trials the median cannot reject the outlier, so where a pair disagrees I read the tight value and say so.
+
+At 8 threads static and guided agree within 2\% (340.6 against 347.8), which is what you expect when every worker is identical and the work is regular. dynamic,8 loses 16\% there (286.8): with chunks of 8 rows the workers go back to the shared queue 156 times each, and that traffic costs real time even before any imbalance exists.
+
+At 16 threads the schedule decides the result. guided gives 399.6 GFLOP/s where static gives 173.8, a factor of 2.30 from one clause. guided works here because it hands out large chunks first and progressively smaller ones, so a P-core that finishes early comes back for more while an E-core is still grinding through its first chunk [5]. The chunk size adapts to workers of unequal speed. That is exactly the situation dynamic schedules exist for; I had assumed a regular dense GEMM would never need them, and on a homogeneous CPU it would not.
+
+The 399.6 is not a lucky point; the static rows predict it. Static at 8 threads gives 42.6 GFLOP/s per P-core, static at 16 gives 10.9 per E-core (section 4.1), and a schedule that keeps every core busy to the end should deliver their sum: 8 x 42.6 + 8 x 10.9 = 428 GFLOP/s. Guided measures 416.9 at n=5000, 399.6 at n=10000 and 378.5 at n=12000, between 97\% and 88\% of that sum, a little less at each larger size. Not much is left on the table; no schedule can beat the sum of the cores.
+
+dynamic,8 should in principle do the same thing and does not: 210.5 at 16 threads. The chunk is too small, so queue contention eats the balance it wins back. The natural comparison, dynamic,1, was not measurable: chunk 1 trips a known assertion in the Intel OpenMP runtime at high thread counts (the run script documents this in \texttt{run\_all\_omp.sh}), so the sweep uses chunk 8 and the question of whether a finer dynamic chunk could match guided stays open. static,1 (round-robin, chunk 1) does not help either, at 169.0, because interleaving still gives each core the same number of iterations.
+
+Best OpenMP result: 378.5 GFLOP/s, guided, 16 threads, n=12000, which is 8.21x the sequential baseline, on 16 cores of two kinds. (The same configuration reaches 399.6 at n=10000 and 416.9 at n=5000; I headline the n=12000 value per the size policy in section 2.5. The guided rescue is not a small-size artifact, though it weakens slightly as n grows.)
+
+\subsection{First touch}
+
+The first-touch contrast (\texttt{GEMM\_FIRSTTOUCH=1} against a serial initialisation on thread 0) was run in July at n=10000 with the static schedule (\texttt{bench/wk000/openmp.csv}), and at 8 threads and above it is a null result, as it has to be: first-touch placement matters when a page touched by thread 0 lives in a different NUMA domain from the thread that later reads it, and this machine has one NUMA node covering all 24 threads. The experiment is in the brief, I ran it, and at scale it cannot show anything on this box. On a two-socket machine it would.
+
+The July run also showed a 12.5\% gap at 2 threads (43.2 with first touch on against 48.7 off, tight pairs on both sides), and my first draft spent a paragraph on it. It belongs to the session that section 3.5 replaced. In September, with first touch on, 2 threads reach 88.4 GFLOP/s at n=10000 and 89.1 at n=12000, 2.00x the single thread, so there is no 2-thread penalty left to explain, and I did not rerun the contrast with first touch off.
+
+\subsection{Weak scaling}
+
+Gustafson's question (section 2.3): if each worker keeps the same amount of arithmetic, how long does the job take as workers are added? With 2n\^{}3 flops, n grows as 5000 x p\^{}(1/3), rounded to n = 8m with m odd (the reason is below): 5000, 6296, 7944, 10008 and 12600 for 1, 2, 4, 8 and 16 workers. Three trials per point, September session (\texttt{scripts/run\_weak.sh}, \texttt{bench/\allowbreak{}wk000\_\allowbreak{}sep/\allowbreak{}weak\_\allowbreak{}omp.csv} and \texttt{weak\_mpi.csv}). Weak-scaling efficiency is T(1)/T(p); ideal is a flat time.
+
+{\small
+\begin{longtable}[]{@{}>{\raggedright\arraybackslash}p{0.124\dimexpr\linewidth-16\tabcolsep\relax}>{\raggedright\arraybackslash}p{0.088\dimexpr\linewidth-16\tabcolsep\relax}>{\raggedright\arraybackslash}p{0.172\dimexpr\linewidth-16\tabcolsep\relax}>{\raggedright\arraybackslash}p{0.088\dimexpr\linewidth-16\tabcolsep\relax}>{\raggedright\arraybackslash}p{0.084\dimexpr\linewidth-16\tabcolsep\relax}>{\raggedright\arraybackslash}p{0.172\dimexpr\linewidth-16\tabcolsep\relax}>{\raggedright\arraybackslash}p{0.084\dimexpr\linewidth-16\tabcolsep\relax}>{\raggedright\arraybackslash}p{0.188\dimexpr\linewidth-16\tabcolsep\relax}@{}}
+\toprule
+Workers & n & OpenMP guided GFLOP/s & time (s) & weak eff. & OpenMP static GFLOP/s & weak eff. & MPI GFLOP/s (weak eff.)\tabularnewline
+\midrule
+\endfirsthead
+\endhead
+1 & 5000 & 43.7 & 5.72 & 100\% & 43.7 & 100\% & 45.4 (100\%)\tabularnewline
+2 & 6296 & 89.5 & 5.58 & 103\% & 87.9 & 101\% & 72.1 (80\%)\tabularnewline
+4 & 7944 & 174.3 & 5.75 & 100\% & 170.7 & 97\% & 143.2 (79\%)\tabularnewline
+8 & 10008 & 346.5 & 5.79 & 99\% & 338.4 & 97\% & 284.0 (78\%)\tabularnewline
+16 & 12600 & 358.6 & 11.16 & 51\% & 175.2 & 25\% & 181.6 (25\%)\tabularnewline
+\bottomrule
+\end{longtable}}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{figs/fig17_weak_scaling.png}
+\caption{Weak scaling: time at fixed work per worker, and the efficiency T(1)/T(p).}
+\end{figure}
+
+Up to 8 workers OpenMP is flat: 5.72, 5.58, 5.75 and 5.79 s for guided, so 99 to 103\% efficiency, with per-thread throughput at 43 to 44 GFLOP/s throughout. This is the Gustafson picture: at fixed work per worker the n\^{}2 data does not get in the way of the n\^{}3 arithmetic, and the row decomposition adds no visible overhead. At 16 workers the time doubles for guided (11.2 s, 51\%) and quadruples for static (22.8 s, 25\%): the extra eight workers are E-cores, and at fixed work per worker an E-core doing its share takes four times as long as a P-core doing the same share. Weak scaling does not soften the asymmetry; it measures it directly. MPI shows the same 25\% at 16 and, with default placement, sits at 78 to 80\% from 2 workers on, because a rank lands on a slow CPU or on a sibling hyperthread and the gather waits for it (section 5.2).
+
+The first pass at this experiment used n rounded to the nearest integer, and the p=4 point landed on n=7937. Every worker ran at half speed there: 87.4 GFLOP/s for OpenMP guided, 84.6 static and 89.8 for MPI, against 174.3, 170.7 and 143.2 at n=7944 (\texttt{bench/\allowbreak{}wk000\_\allowbreak{}sep/\allowbreak{}weak\_\allowbreak{}omp\_\allowbreak{}first.csv} and \texttt{weak\_mpi\_first.csv} against \texttt{weak\_omp.csv} and \texttt{weak\_mpi.csv}). The row stride at n=7937 is 63496 bytes, 15.5 pages plus 8 bytes, so consecutive rows alternate between two positions half a page apart and the 64 rows of a B tile fall into half of the L1 sets; 512 lines into 32 sets of a 12-way cache cannot fit, and the tile streams from L2 on every pass over it. Rounding n to a multiple of 8 with an odd quotient spreads the rows over all the sets. It is the textbook cache-aliasing case, and I met it by accident.
+
+\section{MPI}
+
+\subsection{Decomposition}
+
+Rank 0 broadcasts B, scatters row blocks of A, every rank computes its block with the same blocked kernel, and rank 0 gathers C [6]. The row bands are exactly balanced (\texttt{gemm\_mpi.c}: base rows n/p, the first n mod p ranks take one extra; at n=10000 on 16 ranks every rank gets exactly 625 rows). The kernel is the serial one, compiled without any OpenMP pragma, which is why MPI on 1 rank reaches 45.9 GFLOP/s at n=12000 and matches the sequential baseline.
+
+\subsection{Scaling}
+
+n=12000, Intel MPI default placement, three trials per point, September session. Communication share is median(bcast+scatter+gather) over median(total).
+
+{\small
+\begin{longtable}[]{@{}>{\raggedright\arraybackslash}p{0.132\dimexpr\linewidth-12\tabcolsep\relax}>{\raggedright\arraybackslash}p{0.184\dimexpr\linewidth-12\tabcolsep\relax}>{\raggedright\arraybackslash}p{0.132\dimexpr\linewidth-12\tabcolsep\relax}>{\raggedright\arraybackslash}p{0.132\dimexpr\linewidth-12\tabcolsep\relax}>{\raggedright\arraybackslash}p{0.158\dimexpr\linewidth-12\tabcolsep\relax}>{\raggedright\arraybackslash}p{0.263\dimexpr\linewidth-12\tabcolsep\relax}@{}}
+\toprule
+Ranks & GFLOP/s & S & E & S\_\allowbreak{}int & Comm share\tabularnewline
+\midrule
+\endfirsthead
+\endhead
+1 & 45.9 & 1.00x & 100\% & 1.00x & 0.2\%\tabularnewline
+2 & 91.1 & 1.98x & 99\% & 1.98x & 0.7\%\tabularnewline
+4 & 143.6 & 3.11x & 78\% & 3.13x & 21.5\%\tabularnewline
+8 & 276.3 & 5.99x & 75\% & 6.02x & 21.9\%\tabularnewline
+16 & 194.1 & 4.21x & 26\% & 4.23x & 53.2\%\tabularnewline
+24 & 217.5 & 4.72x & 20\% & 4.74x & 32.8\%\tabularnewline
+\bottomrule
+\end{longtable}}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{figs/fig11_mpi_speedup_efficiency.png}
+\caption{MPI speed-up and efficiency: n=12000 and n=15000 with default placement, n=10000 with one rank per core.}
+\end{figure}
+
+The cliff appears in the same place as in section 4: 276.3 GFLOP/s at 8 ranks falls to 194.1 at 16, and MPI has no schedule clause to rescue it. The decomposition is fixed when the data is scattered, so once a rank lands on an E-core every other rank waits for it at the gather. But the table has a second problem that OpenMP does not: 4 ranks reach only 3.11x (78\%) and the communication share is 21\% at 4 and 8 ranks, where OpenMP at the same counts sits at 94\% and 92\% with nothing to wait for. Both come from placement.
+
+In July I could only say the collapse was consistent with the E-core split, because the ranks were not pinned and I had not captured Intel MPI's rank map. In September I did (\texttt{I\_MPI\_DEBUG=4}, \texttt{bench/\allowbreak{}wk000\_\allowbreak{}sep/\allowbreak{}mpi\_\allowbreak{}rankmap.txt}), and it says something I did not expect: Intel MPI 2021.10 does not pin on this machine at all. Every rank in every run is bound to all 24 logical CPUs, with default settings and with \texttt{I\_\allowbreak{}MPI\_\allowbreak{}PIN=1\ I\_\allowbreak{}MPI\_\allowbreak{}PIN\_\allowbreak{}DOMAIN=core}, so the Linux scheduler decides where the ranks run and may move them. I therefore added a second sweep that pins one rank per physical core with \texttt{taskset} through a small wrapper (\texttt{scripts/pinwrap.sh}), P-cores first, in the same order \texttt{OMP\_PLACES=cores} gives the OpenMP threads, and the map confirms the placement (rank 0 on CPU 0, rank 1 on CPU 2, and so on). n=10000, three trials pinned; the default-placement column is the September run at 1, 8 and 16 ranks and the July run at 4:
+
+{\small
+\begin{longtable}[]{@{}>{\raggedright\arraybackslash}p{0.090\dimexpr\linewidth-16\tabcolsep\relax}>{\raggedright\arraybackslash}p{0.169\dimexpr\linewidth-16\tabcolsep\relax}>{\raggedright\arraybackslash}p{0.090\dimexpr\linewidth-16\tabcolsep\relax}>{\raggedright\arraybackslash}p{0.203\dimexpr\linewidth-16\tabcolsep\relax}>{\raggedright\arraybackslash}p{0.158\dimexpr\linewidth-16\tabcolsep\relax}>{\raggedright\arraybackslash}p{0.090\dimexpr\linewidth-16\tabcolsep\relax}>{\raggedright\arraybackslash}p{0.086\dimexpr\linewidth-16\tabcolsep\relax}>{\raggedright\arraybackslash}p{0.113\dimexpr\linewidth-16\tabcolsep\relax}@{}}
+\toprule
+Ranks & default GFLOP/s & S & gather (s) & pinned GFLOP/s & S & E & gather (s)\tabularnewline
+\midrule
+\endfirsthead
+\endhead
+4 & 178.5 & 3.87x & 0.04 & 177.8 & 3.86x & 96\% & 0.04\tabularnewline
+8 & 286.3 & 6.21x & 0.68 (0.05 to 1.4) & 329.8 & 7.16x & 89\% & 0.06\tabularnewline
+16 & 176.8 & 3.84x & 5.7 & 170.7 & 3.70x & 23\% & 6.8\tabularnewline
+\bottomrule
+\end{longtable}}
+
+Pinned, 8 ranks reach 329.8 GFLOP/s, 7.16x and 89\% efficiency, level with OpenMP's 340.6 at 8 threads and the same size, and the gather takes 0.06 s in all three trials: the 800 MB result moves at about 14 GB/s, a shared-memory copy. Unpinned, the same job gives 274 to 313 across five trials with gathers of 0.05 to 1.4 s, and at n=12000 the 4-rank and 8-rank gathers are 5.0 and 2.3 s. Rank 0's compute time is constant in all of these, which in July made me rule out stragglers. That was the wrong inference: rank 0 is the one rank that never straggles, because it starts first on an idle P-core, and the time it then spends in \texttt{MPI\_Gatherv} is waiting for whichever rank the scheduler put on an E-core or on the second hyperthread of a busy P-core. The bimodal gather of my first draft is this, and it is resolved. At 16 ranks pinning does not help (170.7 against 176.8), because the eight extra ranks sit on E-cores by construction and the gather waits 6.8 s for them; that is the E-core split, measured rather than inferred. The 24-rank row recovers a little (217.5) because the bands are smaller and the P-cores take several.
+
+One design decision inflates every communication number and I want it on the record: \texttt{MPI\_Bcast(B)} and \texttt{MPI\_Scatterv(A)} sit inside the trial loop (\texttt{gemm\_mpi.c:129,134}) although neither matrix changes between trials, so every trial re-ships B, 1.15 GB at n=12000, to ranks that already hold it. A real application would hoist both out of the loop. The error is conservative, it makes MPI look worse, not better, but section 5.3's phase analysis is partly an analysis of that redundant work.
+
+Best MPI result: 329.8 GFLOP/s at 8 ranks pinned to the P-cores, n=10000 (7.16x, three trials within 0.4\%). At the floor-compliant size, n=12000, the default placement gives 276.3 (5.99x) and the pinned sweep was not run; the July session's 298.41 at 8 ranks and n=15000 is the same configuration with a luckier placement. The cross-paradigm table in section 7 carries both the n=12000 default row and the pinned n=10000 row.
+
+\subsection{Phases}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=4.67in]{figs/fig12_mpi_phases.png}
+\caption{MPI phase breakdown at n=12000, default placement.}
+\end{figure}
+
+Up to 2 ranks communication is under 1\% of runtime and the decomposition is essentially free. At 4 and 8 ranks the orange bar is 22\%, and almost all of it is rank 0 in the gather waiting for a misplaced rank (section 5.2); pinned, the same phases are 1.3\% and 5.7\% of the run at n=10000, and most of the 5.7\% is the broadcast of B. At 16 ranks the bar is 53\% and is the E-core imbalance, pinned or not. In every case the broadcast and scatter are repeated per trial, the redundant work noted above.
+
+\subsection{What this experiment is not}
+
+All ranks share one machine, so the collectives are memcpy through shared memory. Nothing here says how this code behaves over a real fabric; it is a decomposition and load-balance experiment that happens to be written in MPI, and the cluster question stays open.
+
+\section{CUDA}
+
+\subsection{Two kernels}
+
+\texttt{gemm\_naive} reads A and B straight from global memory. \texttt{gemm\_tiled} stages BLOCK x BLOCK tiles of both into shared memory and iterates over k-tiles with one \texttt{\_\_syncthreads()} per tile [7]. BLOCK is a template parameter so 8, 16 and 32 compile as separate kernels rather than branching at runtime.
+
+\subsection{Block size and kernel, Tesla T4}
+
+Kernel-only, median of 5 trials, as a percentage of the T4's 254.4 GFLOP/s FP64 peak:
+
+\begin{longtable}[]{@{}lllll@{}}
+\toprule
+Config & n=5000 & n=10000 & n=15000 & n=20000\tabularnewline
+\midrule
+\endhead
+naive, blk=16 & 220.9 (86.8\%) & 206.9 (81.3\%) & 180.7 (71.0\%) & 157.4 (61.9\%)\tabularnewline
+tiled, blk=8 & 203.9 (80.2\%) & 162.6 (63.9\%) & 161.0 (63.3\%) & 158.0 (62.1\%)\tabularnewline
+tiled, blk=16 & 234.3 (92.1\%) & 213.3 (83.8\%) & 208.3 (81.9\%) & 209.4 (82.3\%)\tabularnewline
+tiled, blk=32 & 229.1 (90.1\%) & 230.4 (90.6\%) & 231.2 (90.9\%) & 232.0 (91.2\%)\tabularnewline
+cuBLAS Dgemm (library) & 245.5 (96.5\%) & 250.4 (98.4\%) & 251.4 (98.8\%) & 252.3 (99.2\%)\tabularnewline
+\bottomrule
+\end{longtable}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{figs/fig13_cuda_block_sweep.png}
+\caption{CUDA block sweep, T4 and P100. The dashed line on the T4 is cublasDgemm on the same problem.}
+\end{figure}
+
+Tiled at blk=32 holds 90-91\% of the card's double-precision peak flat across the whole range. That is close to the practical maximum and I was pleased with it until section 6.6.
+
+The library sets the bar. \texttt{cublasDgemm} on the same card, sizes and trial count (section 5b of the notebook, \texttt{bench/\allowbreak{}colab\_\allowbreak{}t4/\allowbreak{}cublas.csv}; the Kaggle T4 agrees to within 0.2\%) reaches 245.5 to 252.3 GFLOP/s, 96.5 to 99.2\% of the FP64 peak, so my tiled kernel at 91\% is 8\% short of the best this hardware allows on this problem. In single precision the same call gives 4358 GFLOP/s at n=20000, 17 times its double-precision rate: the 1:32 ratio from the library's side, softened because \texttt{cublasSgemm} runs at 54\% of the FP32 peak while \texttt{cublasDgemm} sits on its ceiling. The report's comparisons stay in double.
+
+The column that justifies the sweep's cost is n=20000. At n=5000 the naive kernel reaches 86.8\% of peak and tiling buys under 4\%; judged there alone, the shared-memory version looks like wasted effort. But naive decays monotonically to 61.9\% while tiled-32 does not move, so by n=20000 the gap is 1.47x. The result is the trend, not any single point.
+
+The shape says naive's free reuse comes from a cache that stops covering its working set as n grows, while the tiled kernel's reuse lives in shared memory, which does not shrink. I did not collect per-size DRAM counters for the naive kernel, so that mechanism is an inference, and two observations keep me from writing it down more precisely than that. First, the working set that matters is not ``rows of B in L2'': within a warp, naive's A access broadcasts and its B row is coalesced (the 98.13\% load efficiency in section 6.3), so the reuse in play is between concurrently resident blocks sharing B rows, and that footprint does not reduce to a one-line cache formula I can defend. Second, both cards carry the same 4 MiB L2, yet only the T4 decays; the P100's naive kernel is non-monotonic across the same sizes (231, 230, 191, 210). The two kernels run in very different regimes (87\% of peak against 5\%), so that cross-card contrast is suggestive rather than decisive. Two \texttt{ncu} runs on Colab (naive at n=5000 and n=20000) would have measured the DRAM traffic directly and settled it. I did not run them.
+
+\subsection{Profiling}
+
+The lab session's profiling step names \texttt{nvprof}. On the T4 that tool no longer works: NVIDIA dropped nvprof's profiling back end at compute capability 7.5, it exits with \emph{``profiling is not supported on devices with compute capability 7.5 and higher''} and \texttt{No\ events/\allowbreak{}metrics\ were\ profiled}, and it still runs the program (207.3 GFLOP/s on that run), so this is the tool, not my binary. I kept the output in \texttt{bench/\allowbreak{}colab\_\allowbreak{}t4/\allowbreak{}cuda\_\allowbreak{}nvprof.txt} as the evidence for using its successor. With Nsight Compute I collected the four metrics that characterise a tiled GEMM, coalescing on loads and stores, occupancy and SM utilisation, plus DRAM traffic and the FP64 instruction mix [8]:
+
+{\small
+\begin{longtable}[]{@{}>{\raggedright\arraybackslash}p{0.207\dimexpr\linewidth-6\tabcolsep\relax}>{\raggedright\arraybackslash}p{0.701\dimexpr\linewidth-6\tabcolsep\relax}>{\raggedright\arraybackslash}p{0.092\dimexpr\linewidth-6\tabcolsep\relax}@{}}
+\toprule
+Metric (nvprof name) & Nsight Compute name & Measured\tabularnewline
+\midrule
+\endfirsthead
+\endhead
+gld\_\allowbreak{}efficiency & \texttt{smsp\_\allowbreak{}\_\allowbreak{}sass\_\allowbreak{}average\_\allowbreak{}data\_\allowbreak{}bytes\_\allowbreak{}per\_\allowbreak{}sector\_\allowbreak{}mem\_\allowbreak{}global\_\allowbreak{}op\_\allowbreak{}ld.pct} & 98.13\%\tabularnewline
+gst\_\allowbreak{}efficiency & \texttt{smsp\_\allowbreak{}\_\allowbreak{}sass\_\allowbreak{}average\_\allowbreak{}data\_\allowbreak{}bytes\_\allowbreak{}per\_\allowbreak{}sector\_\allowbreak{}mem\_\allowbreak{}global\_\allowbreak{}op\_\allowbreak{}st.pct} & 100\%\tabularnewline
+achieved\_\allowbreak{}occupancy & \texttt{sm\_\allowbreak{}\_\allowbreak{}warps\_\allowbreak{}active.avg.pct\_\allowbreak{}of\_\allowbreak{}peak\_\allowbreak{}sustained\_\allowbreak{}active} & 99.99\%\tabularnewline
+sm\_\allowbreak{}efficiency & \texttt{smsp\_\allowbreak{}\_\allowbreak{}cycles\_\allowbreak{}active.avg.pct\_\allowbreak{}of\_\allowbreak{}peak\_\allowbreak{}sustained\_\allowbreak{}elapsed} & 99.91\%\tabularnewline
+\bottomrule
+\end{longtable}}
+
+Loads move 98.13\% of the bytes they fetch and stores 100\%, so the accesses coalesce, which is what the tiled layout is meant to guarantee. The occupancy is not luck. A 32x32 block is 1024 threads, which is exactly the T4's maximum per SM, so one block fills an SM with 32 warps against a 32-warp limit; 100\% occupancy is structural for that configuration, and two 32x32 double tiles are 16 KiB per block against a 48 KiB limit, so shared memory is not the constraint either.
+
+I also asked for the FP64 instruction counts, and they turned out to be the most useful numbers in the section. \texttt{dfma} = 126,808,653,824 with \texttt{dadd} and \texttt{dmul} both zero: the inner loop is pure fused multiply-add. Counting each FMA as two FLOPs gives 2.536e11 against the analytic 2n\^{}3 = 2.5e11, a ratio of 1.014. That 1.4\% is not error. 126,808,653,824 is exactly 5024\^{}3, and 5024 = 157 x 32 is n rounded up to a whole number of 32-wide tiles, so the excess is precisely the padding the tiling introduces: (5024/5000)\^{}3 = 1.01447. The FLOP model is verified rather than assumed.
+
+One number in that output must not be quoted as performance. \texttt{ncu} replayed the kernel to collect counters, which made the run 10.5x slower (12.64 s against 1.21 s) and printed 19.78 GFLOP/s. Counters come from the profiler; timings come from the sweep.
+
+\subsection{Reproducing on a second platform}
+
+I ran the identical notebook on Kaggle's T4. The point was to check whether my numbers were an artifact of Colab.
+
+\begin{longtable}[]{@{}lll@{}}
+\toprule
+Config, n=20000 & Colab T4 & Kaggle T4\tabularnewline
+\midrule
+\endhead
+tiled, blk=32 & 232.0 & 227.2\tabularnewline
+naive, blk=16 & 157.4 & 145.1\tabularnewline
+\bottomrule
+\end{longtable}
+
+Across all 16 configurations the mean deviation is 3.5\% and the worst is 7.8\%. Every conclusion holds. Kaggle runs slightly slower throughout, consistent with a busier shared instance rather than a different result.
+
+The reproduction did surface one thing I would have missed. Speed-up over one host core drops from 24.1x on Colab to 21.8x on Kaggle, while the GPU times agree within 2\%. The baseline moved, not the GPU: Kaggle's host exposes 4 Xeon CPUs to Colab's 2, and its core is about 8\% quicker on this kernel. A speed-up figure is a property of the pair, not of the accelerator, and quoting one without naming the baseline hides exactly this.
+
+Kaggle also refuses GPU counter access entirely (\texttt{ERR\_NVGPUCTRPERM}), on both cards, so all counter-derived numbers in this report come from the Colab run.
+
+\subsection{Transfer cost}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=4.38in]{figs/fig14_cuda_transfer_share.png}
+\caption{PCIe transfer share of end-to-end time.}
+\end{figure}
+
+On the T4 the transfer share falls from 10.7\% at n=5000 through 5.7\% and 3.9\% to 3.0\% at n=20000, which is the O(n\^{}2) transfer against O(n\^{}3) arithmetic argument, measured. This is the part of the GPU result that OpenMP and MPI never pay, and it is why the cross-paradigm table reports end-to-end alongside kernel-only.
+
+On the P100 the same transfer costs 14-39\% of runtime across the same sizes. Nothing about the bus changed; the kernel got five times faster and the fixed cost stopped being hideable. A faster accelerator makes the interconnect matter more, not less.
+
+\subsection{The P100, and where my model broke}
+
+My T4 result said the tiled kernel was compute-bound, and I used that to make a prediction I could be wrong about. The intensity number driving it needs its provenance stated carefully: ncu on the T4 measured 5.57 FLOP per byte of DRAM traffic \emph{for BLOCK=32 at n=5000}. Intensity is a property of the kernel at a block size, not of the kernel; perfect tiling moves DRAM bytes in proportion to 1/BLOCK, and the registered prediction file carries exactly that (model AI 1.0 / 2.0 / 4.0 for BLOCK 8 / 16 / 32, times the 1.39x L2 reuse bonus the T4 measurement implies, giving 5.57 at BLOCK=32). Carrying 5.57 to the P100 assumes the same L2 bonus on the other card. Both cards do have the same 4 MiB L2, but the P100 runs two blocks per SM where the T4 runs one, so the assumption was untested.
+
+The P100 runs FP64 at 1:2 rather than 1:32, which moves the ridge from 0.795 to 6.503, a factor of 8.2. The kernel's 5.57 sits \emph{above} the T4's ridge and \emph{below} the P100's: if the roofline is doing real work, the same code should change regime. I wrote five predictions to \texttt{bench/\allowbreak{}kaggle\_\allowbreak{}p100/\allowbreak{}p100\_\allowbreak{}predictions.json} and the notebook computed them from the device query before the sweep ran, so they could not be adjusted afterwards. Scored against the registered numbers:
+
+{\small
+\begin{longtable}[]{@{}>{\raggedright\arraybackslash}p{0.093\dimexpr\linewidth-6\tabcolsep\relax}>{\raggedright\arraybackslash}p{0.432\dimexpr\linewidth-6\tabcolsep\relax}>{\raggedright\arraybackslash}p{0.475\dimexpr\linewidth-6\tabcolsep\relax}@{}}
+\toprule
+& Prediction (as registered) & Outcome\tabularnewline
+\midrule
+\endfirsthead
+\endhead
+P1 & memory-bound, in the 2929-4078 band & \textbf{FAIL}, measured 1242\tabularnewline
+P2 & will not reach the 4761 FP64 peak & PASS, 26.6\% of peak\tabularnewline
+P3 & block-size spread of 4.0x & \textbf{FAIL}, measured 2.3x (n=10000), 2.5x (n=20000)\tabularnewline
+P4 & strict ordering 32 \textgreater{} 16 \textgreater{} 8 & \textbf{FAIL}, blk=16 edges blk=32\tabularnewline
+P5 & naive penalised far beyond the T4's 1.47x & PASS, 5.92x\tabularnewline
+\bottomrule
+\end{longtable}}
+
+Two of five. I initially scored P3 a pass, because the prose I had written (``much wider than the T4's spread'') was vaguer than the number I had registered, and 2.3x is indeed wider than 1.47x. The registered number is 4.0, the measurement misses it by 43\%, and the whole point of registering predictions is to be graded against them. P3 fails, and it fails for the same reason P4 does: both assumed DRAM traffic orders the block sizes, and DRAM turned out not to be the constraint. The spread that remains is blk=8 paying one \texttt{\_\_syncthreads()} round and one tile-load per 8 k-iterations where blk=32 pays one per 32, overhead that scales as 1/BLOCK and that I never modelled.
+
+Measured, kernel-only, n=20000: naive 209.8, tiled blk=8 506.7, blk=16 \textbf{1264.7}, blk=32 1241.6. The card reaches 26.6\% of its FP64 peak, and it is nowhere near the memory roof either (the roof at AI 5.57 would allow about 4078). Something I had not modelled is binding.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=4.11in]{figs/fig15_cuda_roofline_t4_vs_p100.png}
+\caption{Same kernel, two GPUs.}
+\end{figure}
+
+The data narrows down what it is. Block=32 moves half the DRAM bytes of block=16, so if DRAM bandwidth were the constraint blk=32 should be roughly twice as fast; it is 0.98x. So DRAM is out. At 26.6\% of peak, FP64 issue is out. Occupancy is identical at both sizes (blk=32 runs 2 blocks of 1024 threads per SM, blk=16 runs 8 of 256, both filling the P100's 2048-thread limit), so that does not separate them either. What the two configurations consume identically is instructions: the inner line
+
+\begin{scriptsize}\begin{verbatim}
+acc += As[ty][k] * Bs[k][tx];   // 2 shared-memory loads per FMA
+\end{verbatim}\end{scriptsize}
+
+issues two shared-memory loads per fused multiply-add at every block size. Bytes and instructions part company here, and the distinction matters. Because the thread block is (block, block) with \texttt{threadIdx.x} fastest, a warp at BLOCK=32 holds one row: \texttt{As[ty][k]} is the same address for all 32 lanes, a hardware broadcast, one bank access, while \texttt{Bs[k][tx]} spans 32 banks. Per FMA that is 8.25 bytes of shared traffic per thread at BLOCK=32 but only 4.5 at BLOCK=16 (whose warps cover two rows, splitting the broadcast two ways and multicasting B). Shared \emph{bytes} differ by 1.8x between the two sizes, and performance differs by 2\%, so byte bandwidth cannot be what binds. Shared-load \emph{instructions} per FMA are exactly 2 in both, broadcast or not, because a broadcast saves bank cycles, not issue slots. The evidence therefore points at the load-store unit's issue rate, the one resource both configurations use identically [7].
+
+I cannot put a number on that ceiling without hardware counters, and Kaggle blocks them (\texttt{ERR\_NVGPUCTRPERM}, section 6.4), so this identification is a deduction from the blk=16/blk=32 tie plus elimination, not a measurement. A machine that allows \texttt{ncu} on this card would settle it in one run, by reading the LSU pipe utilisation directly.
+
+Why did the T4 never show any of this? On the T4 the FP64 peak is 254 GFLOP/s, far below whatever the shared-load issue path can sustain, so the FP64 units saturate first and the issue limit is invisible. On the P100 the FP64 peak rises 18.7x and the issue limit takes over. No amount of T4 data could have revealed it; only a card with fast FP64 could, which is what makes the second GPU a real control rather than a repeat.
+
+The honest conclusion is that my kernel is written for a GPU whose FP64 units are the bottleneck. On hardware where they are not, it leaves three quarters of the card unused. The fix is register blocking: each thread computes a small tile of outputs in registers, so one pair of shared loads feeds many FMAs instead of one, raising FLOPs per shared-load \emph{issue}. That is how library GEMMs are built [4]. I did not implement it, and it comes with a sharp test attached: if the issue-rate identification is right, a register-blocked kernel on the P100 should go well past 1266 GFLOP/s with DRAM traffic unchanged, and if it does not, section 6.6 is wrong.
+
+\section{Cross-paradigm comparison}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{figs/fig16_cross_paradigm.png}
+\caption{Headline result per paradigm.}
+\end{figure}
+
+{\small
+\begin{longtable}[]{@{}>{\raggedright\arraybackslash}p{0.154\dimexpr\linewidth-12\tabcolsep\relax}>{\raggedright\arraybackslash}p{0.201\dimexpr\linewidth-12\tabcolsep\relax}>{\raggedright\arraybackslash}p{0.077\dimexpr\linewidth-12\tabcolsep\relax}>{\raggedright\arraybackslash}p{0.108\dimexpr\linewidth-12\tabcolsep\relax}>{\raggedright\arraybackslash}p{0.124\dimexpr\linewidth-12\tabcolsep\relax}>{\raggedright\arraybackslash}p{0.336\dimexpr\linewidth-12\tabcolsep\relax}@{}}
+\toprule
+Paradigm & Configuration & n & GFLOP/s & Speed-up & Notes\tabularnewline
+\midrule
+\endfirsthead
+\endhead
+Sequential & blocked, 1 core & 12000 & 46.09 & 1.00x & 72.3\% of measured single-core ceiling\tabularnewline
+OpenMP & guided, 16 threads & 12000 & 378.5 & 8.21x & 173.8 at n=10000 with the wrong schedule\tabularnewline
+MPI & 8 ranks, default placement & 12000 & 276.3 & 5.99x & rank 0 waits 2.3 s in the gather\tabularnewline
+MPI & 8 ranks, one per P-core & 10000 & 329.8 & 7.16x & best MPI result; level with OpenMP at 8 workers\tabularnewline
+CUDA T4 & tiled 32, kernel & 20000 & 232.0 & 5.03x & 91\% of the card's FP64 boost peak\tabularnewline
+CUDA T4 & tiled 32, end-to-end & 20000 & 225.1 & 4.88x & includes PCIe\tabularnewline
+CUDA P100 & tiled 16, kernel & 20000 & 1264.7 & 27.4x & 26.6\% of the card's FP64 peak\tabularnewline
+CUDA P100 & tiled 16, end-to-end & 20000 & 1083.1 & 23.5x & includes PCIe\tabularnewline
+\bottomrule
+\end{longtable}}
+
+Each row is the recommended configuration of its paradigm at a size where the sequential floor holds and the trends of sections 4-6 have settled; the pinned MPI row is the one exception to the floor rule, kept because it is the fair comparison with OpenMP at 8 workers (section 5.2). The single best isolated points sit slightly higher (OpenMP 416.9 at n=5000; T4 234.3 at blk=16, n=5000, the configuration section 6.2 shows degrading at scale; P100 1265.6 at n=10000) and none of them changes an ordering.
+
+The result I did not expect: the Tesla T4 loses to the CPU, and not narrowly. The comparison is fairest at a common size, kernel-only: at n=10000, OpenMP reaches 399.6 GFLOP/s (guided, 16 threads) and pinned MPI 329.8 against the T4's 230.4, so the T4 loses by 1.73x and 1.43x. End-to-end the gap widens. The pairing is not perfectly like-for-like in either direction, and the flaws point opposite ways: the MPI figure is wall-clock including a broadcast of B it needlessly repeats every trial (section 5.2), while the T4 kernel figure excludes PCIe entirely. The ordering survives both corrections. It also compares different hosts (the lab i9 against cloud VMs), which is fine for the question being asked, namely which piece of hardware does more double-precision work on this problem.
+
+This is not a bad GPU implementation. The T4 kernel runs at 91\% of what the card can physically do in double precision, and cuBLAS itself reaches 99\% (section 6.2). The problem is that the card can only do 254.4 GFLOP/s of FP64, because Turing runs it at 1:32 [9], and sixteen Alder Lake cores can do more than that. The GPU is losing at full effort. (One caveat on ``91\%'': the peak is computed at the 1590 MHz boost clock, which the card does not hold under sustained load, so the true fraction is a little higher. The caveat runs in the direction that makes the T4 look better as engineering and no better as a result.)
+
+Which is the whole point of the P100 column. Same source file, same algorithm, and 27.4x instead of 5.03x. The difference is one ratio in the hardware spec.
+
+Two things fall out of this that I would not have predicted at the start. The T4's 91\% of peak looks like a triumph and is nearly meaningless, because the peak is low. The P100's 26.6\% of peak looks like a failure and delivers five times the throughput. Percentage of peak measures how well you used a machine, not how much work you got done, and reporting only that number would have flattered the wrong result.
+
+And the honest recommendation for this specific problem on this specific lab machine is OpenMP with a guided schedule, or MPI with the ranks pinned to the P-cores, not CUDA, unless the GPU available is one with real double precision. In that case nothing else is close.
+
+\section{Problems encountered}
+
+Collected here because several of them shaped the results, and three are still open: the cause of the July slowdown, the source of the occasional slow static trial, and the dynamic,1 comparison.
+
+{\small
+\begin{longtable}[]{@{}>{\raggedright\arraybackslash}p{0.304\dimexpr\linewidth-6\tabcolsep\relax}>{\raggedright\arraybackslash}p{0.393\dimexpr\linewidth-6\tabcolsep\relax}>{\raggedright\arraybackslash}p{0.304\dimexpr\linewidth-6\tabcolsep\relax}@{}}
+\toprule
+Problem & Diagnosis & Outcome\tabularnewline
+\midrule
+\endfirsthead
+\endhead
+OpenMP kernel ran at 53\% of the serial kernel on one thread, and at half speed at every thread count (July) & the optimisation report shows the outlined nest losing unroll-and-jam and scalar replacement (\#25540, \#25583); rebuilt in September, that form runs at 90\% of serial, a plain-function form at 96\%; the other 1.66x did not reproduce and the July session logged nothing that explains it & Kernel moved into its own function; four builds measured (3.5); all OpenMP results re-measured in September\tabularnewline
+Sequential runs at the brief's named sizes finish under the 60 s floor & kernel is too fast: 5.49 s at n=5000, 43.67 s at n=10000 & Added n=12000 and 15000; baseline moved to n=12000 (2.5)\tabularnewline
+\texttt{nvprof} cannot profile the T4 & back end removed at CC 7.5; output kept as evidence & Metrics collected with Nsight Compute under mapped names (6.3)\tabularnewline
+Kaggle denies GPU counters on both cards & \texttt{ERR\_\allowbreak{}NVGPUCTRPERM}, platform policy & All counter-derived numbers come from Colab; the P100 mechanism in 6.6 stays a deduction\tabularnewline
+Course \texttt{devicequery.cu} needs \texttt{helper\_\allowbreak{}cuda.h}, absent on both notebook images & dependency on the CUDA samples tree & Wrote a runtime-API query that also prints peak, bandwidth and ridge (1.2)\tabularnewline
+16 threads slower than 8 & threads 9-16 land on E-cores (OMP\_\allowbreak{}PLACES=cores place list + lstopo) & guided schedule recovers 2.30x (4.3)\tabularnewline
+\texttt{dynamic,1} aborts at high thread counts & known Intel OpenMP runtime assertion & swept \texttt{dynamic,8} instead; the chunk-1 comparison is missing (4.3)\tabularnewline
+MPI gather at 2, 4 and 8 ranks varies 30x between trials of the same job & Intel MPI does not pin on this machine (rank map: every rank on all 24 CPUs); the Linux scheduler puts ranks on E-cores or sibling hyperthreads and rank 0 waits for them in the gather & Resolved: one rank per core with taskset; 8 ranks go from 286 to 330 GFLOP/s (5.2)\tabularnewline
+First touch costs 12.5\% at 2 threads on a single NUMA node (July) & belongs to the replaced session; in September 2 threads give 2.00x the single thread with first touch on & Dropped; the on/\allowbreak{}off contrast was not rerun (4.4)\tabularnewline
+Slow first trials contaminate two-trial averages & no warm-up run in the July harness; in September, one static-family trial in ten is 20\% slow while guided never is & Warm-up pass and three trials added; the remaining outliers are flagged where they bite (4.3)\tabularnewline
+I\_\allowbreak{}MPI\_\allowbreak{}PIN=1 I\_\allowbreak{}MPI\_\allowbreak{}PIN\_\allowbreak{}DOMAIN=core has no effect & Intel MPI 2021.10 on the hybrid i9 leaves every rank on all 24 CPUs & taskset wrapper per rank (scripts/\allowbreak{}pinwrap.sh); placement confirmed by the rank map (5.2)\tabularnewline
+Weak-scaling point at n=7937 runs at half speed on every worker, OpenMP and MPI alike & row stride of 15.5 pages + 8 B maps a 64-row B tile into half of the L1 sets & sizes rounded to n = 8m with m odd; n=7944 runs at full speed (4.5)\tabularnewline
+\bottomrule
+\end{longtable}}
+
+The pattern across the table is that the toolchain and the machine decided as much as the source code did: a scheduling clause bought 2.30x, pinning the MPI ranks 1.15x, a matrix size chosen without thought cost 2x, and the same CUDA source spans 5x depending on which card runs it.
+
+\section{Conclusions}
+
+What I set out to show and did show: cache blocking, loop order and optimisation level all matter, and the roofline model predicts where a kernel sits, until it doesn't (6.6).
+
+The compiler had already done most of the sequential work. \texttt{icx\ -O3\ -xHost} interchanges \texttt{ijk} into \texttt{ikj} (\texttt{\#25444}) and blocks the plain loops by 64 (\texttt{\#25566}), so the classical loop-order and blocking demonstrations mostly measure the compiler. The 28x from O0 to O3 is the real sequential result of this project, and almost none of it is mine.
+
+The hardware decided the parallel sections. 8 P-cores and 8 E-cores mean both OpenMP and MPI peak at 8 workers and go backwards at 16; the collapse is provably not hyper-threading or bandwidth or a serial fraction (4.1, 4.2), and for OpenMP the fix is a scheduling clause rather than anything about the algorithm. MPI has no equivalent knob: pinned to the P-cores it matches OpenMP at 8 ranks (89\% efficiency), and at 16 it eats the imbalance. Weak scaling (4.5) says the same thing from the other direction: flat to 8 workers, then the E-cores.
+
+The precision decided the GPU section. The same kernel is FP64-bound on a T4 and issue-rate-bound on a P100, and my roofline missed the second case because the ceiling that binds there is invisible on the card I developed against. Registering five predictions and failing three of them, in writing, was the most useful thing that happened in this project.
+
+If I ran this again, in order: hoist the loop-invariant broadcast out of the MPI trial loop and rerun the pinned sweep at n=12000; run ijk at n=10000 and both loop orders at -O0 to finish section 3.2's story; try a finer dynamic chunk against guided at 16 threads; and implement register blocking on the GPU, which section 6.6 turns into a falsifiable prediction rather than a wish. The items from the first version of this list that I did do, the plain-function OpenMP kernel, the block-size sweep under threads, the warm-up pass and three trials, the rank map and the weak-scaling run, are in sections 3.3, 3.5, 4.5 and 5.2.
+
+\section*{References}
+\addcontentsline{toc}{section}{References}
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  G. M. Amdahl. Validity of the single processor approach to achieving large scale computing capabilities. \emph{AFIPS Spring Joint Computer Conference}, 1967.
+\item
+  J. L. Gustafson. Reevaluating Amdahl's law. \emph{Communications of the ACM} 31(5), 1988.
+\item
+  S. Williams, A. Waterman, D. Patterson. Roofline: an insightful visual performance model for multicore architectures. \emph{Communications of the ACM} 52(4), 2009.
+\item
+  K. Goto, R. A. van de Geijn. Anatomy of high-performance matrix multiplication. \emph{ACM Transactions on Mathematical Software} 34(3), 2008.
+\item
+  OpenMP Architecture Review Board. \emph{OpenMP Application Programming Interface}, version 5.2, 2021. (Canonical loop form; \texttt{schedule} clause semantics.)
+\item
+  Message Passing Interface Forum. \emph{MPI: A Message-Passing Interface Standard}, version 4.0, 2021.
+\item
+  NVIDIA. \emph{CUDA C++ Programming Guide}, v12.x. (Shared memory, banks and broadcast; occupancy limits.)
+\item
+  NVIDIA. \emph{Nsight Compute CLI documentation}: nvprof metric comparison tables.
+\item
+  NVIDIA. \emph{NVIDIA Turing GPU Architecture} whitepaper, 2018.
+\item
+  NVIDIA. \emph{NVIDIA Tesla P100} (GP100 Pascal) whitepaper, 2016.
+\item
+  Intel. \emph{oneAPI DPC++/C++ Compiler Developer Guide}: optimization reports (\texttt{-qopt-report}).
+\item
+  Intel. \emph{Intel Advisor User Guide}: CARM analysis and roofline.
+\end{enumerate}
+
+\appendix
+\section{Reproducing this}
+
+{\small
+\begin{longtable}[]{@{}>{\raggedright\arraybackslash}p{0.132\dimexpr\linewidth-4\tabcolsep\relax}>{\raggedright\arraybackslash}p{0.868\dimexpr\linewidth-4\tabcolsep\relax}@{}}
+\toprule
+What & Where\tabularnewline
+\midrule
+\endfirsthead
+\endhead
+Sources & src/\{serial,openmp,mpi,cuda,common\}/, src/\allowbreak{}cuda/\allowbreak{}devicequery.cu and gemm\_\allowbreak{}cublas.cu; the icx optimisation reports quoted in sections 3 and 4 are committed next to each kernel as *.optrpt (gemm\_\allowbreak{}omp.optrpt is the report of the July build, the nest under the pragma)\tabularnewline
+CPU runs & scripts/\allowbreak{}run\_\allowbreak{}all.sh -\textgreater{} bench/\allowbreak{}wk000/*.csv (July) and bench/\allowbreak{}wk000\_\allowbreak{}sep/*.csv (September); build lines in *\_\allowbreak{}build.txt, rank maps in bench/\allowbreak{}wk000\_\allowbreak{}sep/\allowbreak{}mpi\_\allowbreak{}rankmap.txt, load averages in run\_\allowbreak{}log.txt\tabularnewline
+Advisor & scripts/\allowbreak{}run\_\allowbreak{}advisor.sh -\textgreater{} bench/\allowbreak{}wk000/\allowbreak{}advisor/\{serial,openmp,mpi\}/ and bench/\allowbreak{}wk000\_\allowbreak{}sep/\allowbreak{}advisor/\{serial,openmp\}/ (roofline.html, survey.csv)\tabularnewline
+Colab T4 & notebooks/\allowbreak{}gemm\_\allowbreak{}cuda\_\allowbreak{}T4.ipynb; writes /content/\allowbreak{}bench/ on the VM, copied into bench/\allowbreak{}colab\_\allowbreak{}t4/ (cuda.csv, counters, figures; cublas.csv from section 5b, September)\tabularnewline
+Kaggle T4 & notebooks/\allowbreak{}gemm\_\allowbreak{}cuda\_\allowbreak{}kaggle\_\allowbreak{}T4.ipynb; writes /kaggle/\allowbreak{}working/\allowbreak{}bench/, copied into bench/\allowbreak{}kaggle\_\allowbreak{}t4/ (cublas.csv from section 5b, September)\tabularnewline
+Kaggle P100 & \texttt{notebooks/\allowbreak{}gemm\_\allowbreak{}cuda\_\allowbreak{}kaggle\_\allowbreak{}P100.ipynb} -\textgreater{} \texttt{bench/\allowbreak{}kaggle\_\allowbreak{}p100/}\tabularnewline
+Figures & scripts/\allowbreak{}make\_\allowbreak{}charts.py -\textgreater{} report/\allowbreak{}figs/ (regenerates every chart in this report from the CSVs of both sessions: medians over trials, 46.09 baseline). The two exceptions are the roofline figures in sections 3.4 and 4.1, which are screenshots of bench/\allowbreak{}wk000/\allowbreak{}advisor/\allowbreak{}serial/\allowbreak{}roofline.html and bench/\allowbreak{}wk000\_\allowbreak{}sep/\allowbreak{}advisor/\allowbreak{}openmp/\allowbreak{}roofline.html opened in a browser\tabularnewline
+\bottomrule
+\end{longtable}}
+
+The three CUDA notebooks are committed with their outputs intact, including the device query, \texttt{nvidia-smi}, the profiler failures and the registered P100 predictions.
+
+\section{Environment capture}
+
+Raw hardware and toolchain output is committed verbatim rather than transcribed: \texttt{bench/\allowbreak{}wk000/\allowbreak{}lab\_\allowbreak{}env/\allowbreak{}probe.log} and \texttt{bench/\allowbreak{}wk000\_\allowbreak{}sep/\allowbreak{}lab\_\allowbreak{}env/\allowbreak{}probe.log} (lscpu, lstopo, OS), \texttt{bench/\allowbreak{}wk000/\allowbreak{}lab\_\allowbreak{}env/\allowbreak{}compilers.txt}, \texttt{bench/\{colab\_t4,kaggle\_t4,kaggle\_p100\}/devicequery.txt} and \texttt{env.txt}.
+
+\end{document}

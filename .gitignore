@@ -1,8 +1,16 @@
-# The report ships as a PDF. The Word/Markdown sources and the pandoc style
-# template are kept locally, not in the repository.
+# The report ships as LaTeX source plus the built PDF. The Word draft it was
+# written in and the pandoc style template stay local.
 report/report.docx
 report/report.md
 report/reference-style.docx
+report/media/
+
+# LaTeX build files
+report/*.aux
+report/*.log
+report/*.out
+report/*.toc
+report/*.synctex.gz
 
 # Build artefacts
 *.o
@@ -11,6 +19,7 @@ gemm_serial
 gemm_omp
 gemm_mpi
 gemm_cuda
+gemm_cublas
 devicequery
 src/**/opt.txt
 src/**/*.opt.yaml
